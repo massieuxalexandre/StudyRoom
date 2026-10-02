@@ -11,13 +11,18 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
 import { errorHandler } from './utils/errorHandler.js'
+import versionRouter from './routes/auto/version.route.js'
+import infoRouter from './routes/auto/info.route.js'
+import boomRouter from './routes/auto/boom.route.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const require = createRequire(import.meta.url)
 
 const app = express()
-
+app.use(versionRouter)
+app.use(infoRouter)
+app.use(boomRouter)
 // Simple root + health endpoints
 app.get('/', (_req, res) => res.json({ ok: true, message: 'Hello from CI/CD demo 👋' }))
 app.get('/health', (_req, res) => res.status(200).send('OK'))
