@@ -1,98 +1,74 @@
-# DevOps Lab – Student Project (Node.js + Jira/GitHub + CI/CD)
+# StudyRoom — Lab 5
 
-This repository is a **teaching template** for a 4-student DevOps mini-project.
-It demonstrates a realistic workflow: **PLAN (Jira) → CODE (Git/VS Code) → BUILD/TEST (GitHub Actions) → REVIEW (PRs) → DEPLOY (optional)**.
+API REST de réservation de salles d'étude avec Node.js et Express. Comme dans les exemples du lab 5, les données sont stockées dans des tableaux JavaScript. Elles sont effacées à chaque redémarrage du serveur.
 
-> **What you get here**
-> - Minimal **Express** API with auto-mounted routes
-> - **Vitest + Supertest** for integration & unit tests
-> - Coverage thresholds enforced in CI
-> - **GitHub Actions** workflow for lint + tests + coverage artifact
-> - Clear file layout for a team of 4
+## Démarrer
 
----
+Prérequis : Node.js >= 22.14.
 
-## Quickstart
-
-```bash
+```sh
 npm ci
-npm run dev          # http://localhost:3000
-npm test -- --coverage
+npm run dev
 ```
 
-Open `coverage/index.html` for a visual coverage report (locally).
-
----
+L'API écoute sur http://localhost:3000. Aucun serveur de base de données, Docker ou fichier `.env` n'est nécessaire.
 
 ## Routes
 
-- `GET /` – basic JSON greeting
-- `GET /health` – health check (200 OK)
-- `GET /version` – returns `{ version }` from `package.json`
-- `GET /info` – returns `{ name, version, node, uptime }`
-- `GET /boom` – triggers an error to test the global error handler
+| Méthode | Route | Description |
+|---|---|---|
+| GET | `/api/rooms` | Lister les salles |
+| POST | `/api/rooms` | Ajouter une salle |
+| GET | `/api/students` | Lister les étudiants |
+| POST | `/api/students` | Ajouter un étudiant |
+| GET | `/api/reservations` | Lister les réservations |
+| POST | `/api/reservations` | Réserver un créneau |
+| DELETE | `/api/reservations/:id` | Annuler une réservation |
+| GET | `/api/rooms/:roomId/availability?date=YYYY-MM-DD` | Consulter les disponibilités |
 
-Routes are **auto-mounted** from `src/routes/auto/*.route.js` so each student can add a file without touching `src/app.js` (fewer merge conflicts).
+Créer d'abord une salle :
 
----
-
-## Tests
-
-- **Integration tests** (Supertest) target HTTP endpoints in `test/*.test.js`.
-- **Unit tests** target internal logic in `test/unit/*.test.js`.
-
-Coverage thresholds (Lines/Functions/Statements ≥ 80%, Branches ≥ 70%) are set in `package.json`.  
-If coverage drops below thresholds, CI fails and blocks the merge (quality gate).
-
----
-
-## Branch & Commit Convention (Jira-friendly)
-
-- Branch: `feature/<ISSUE-KEY>-<short-desc>` → e.g., `feature/SHMS-12-info-endpoint`
-- Commit: `feat(<ISSUE-KEY>): <what>` → e.g., `feat(SHMS-12): implement /info endpoint`
-- PR title: `<ISSUE-KEY> | <title>` → e.g., `SHMS-12 | Add /info endpoint`
-
-If you install **GitHub for Jira**, issues will link automatically when the key appears in branch/commit/PR.
-
----
-
-## CI (GitHub Actions)
-
-A workflow is included at `.github/workflows/ci.yml` that runs on pushes and PRs to `main`:
-
-- Install Node and deps
-- `npm run lint`
-- `npm test -- --coverage`
-- Upload `coverage/` as an artifact
-
-> Badge (enable after first run):
->
-> ```md
-> ![CI](https://github.com/<org>/<repo>/actions/workflows/ci.yml/badge.svg)
-> ```
-
----
-
-## Project layout
-
-```
-src/
-  app.js          # Express app (auto-mount + global error handler)
-  index.js        # server entry (not used by tests)
-  routes/auto/    # students add *.route.js files here
-  utils/          # small testable helpers
-test/
-  *.test.js       # integration (HTTP) tests
-  unit/*.test.js  # pure unit tests
+```json
+{ "name": "Salle A101", "capacity": 6 }
 ```
 
----
+Puis un étudiant :
 
-## Useful scripts
+```json
+{ "name": "Alice", "email": "alice@example.com" }
+```
 
-- `npm run dev` – start dev server with nodemon
-- `npm test` – run all tests (Vitest)
-- `npm test -- --coverage` – with coverage
-- `npm run lint` – ESLint check
+Utiliser leurs identifiants `id` retournés par l'API pour réserver :
 
-Enjoy the lab!
+```json
+{ "roomId": 1, "studentId": 1, "date": "2027-01-15", "timeSlot": "09:00" }
+```
+
+Les créneaux durent une heure et commencent à `09:00`, `10:00`, `11:00`, `14:00`, `15:00` ou `16:00`. Une même salle ne peut être réservée deux fois pour la même date et le même créneau. L'annulation supprime la réservation et libère le créneau.
+
+Réponses : `200` pour les lectures, `201` pour les créations, `204` pour une annulation, `400` pour des données invalides, `404` pour une ressource absente et `409` pour un créneau déjà réservé. Les erreurs retournent `{ "error": true, "message": "…" }`.
+
+Les routes du lab 4 sont conservées : `/`, `/health`, `/version`, `/info` et `/boom` (erreur 500 volontaire).
+
+## Tests et CI
+
+```sh
+npm run lint
+npm test -- --coverage
+```
+
+La CI exécute ces vérifications sur le code de l'API. `vitest.config.js` configure la couverture et impose au moins 80 % des lignes, instructions et fonctions. Le rapport se trouve dans `coverage/index.html`. Les tests utilisent uniquement les tableaux en mémoire, sans téléchargement ni lancement de base de données.
+
+## Postman
+
+Démarrer l'API, importer `postman/StudyRoom.postman_collection.json` dans Postman et exécuter la collection dans l'ordre. Elle crée une salle et un étudiant, réserve un créneau, vérifie le conflit puis annule. Les identifiants et la date du lendemain sont renseignés automatiquement.
+
+Le dossier `/postman/` et l'export de la collection sont demandés page 10, section 4.6 du lab 5. Le nom est adapté au projet StudyRoom.
+
+## Organisation et rendu
+
+Les quatre modules métier sont dans `src/routes/auto/` : `rooms`, `students`, `reservations` et `availability`. Les tableaux partagés sont dans `src/data.js` et les tests métier dans `test/studyroom.test.js`.
+
+Les exercices JavaScript de la section 2 (`src/js-practice.js`, `src/hospitalData.js`, `src/main.js`) sont gérés séparément par l'équipe. Ils sont exclus du lint et de la couverture de l'API. Ils se lancent avec `node src/js-practice.js` et `node src/main.js`.
+
+Chaque étudiant doit implémenter et tester une route. Conserver le suivi Jira, les branches et commits liés aux tâches, les PR et la CI du lab précédent. Le dépôt doit être public et son URL ajoutée au fichier « SED Groups ».
