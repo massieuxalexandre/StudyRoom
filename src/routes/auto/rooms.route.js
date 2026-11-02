@@ -1,40 +1,23 @@
 import { Router } from 'express'
-import { pool } from '../../db/pool.js'
-import { authenticate, requireAdmin } from '../../middleware/auth.js'
-import { getRoom, saveRoom, deleteRoom } from '../../services/catalog.js'
-import { asyncRoute } from '../../utils/http.js'
-import { positiveId, roomInput } from '../../utils/validation.js'
+import { rooms } from '../../data.js'
 
 const router = Router()
-router.use('/api/rooms', authenticate)
+let nextId = 1
 
-router.get('/api/rooms', asyncRoute(async (req, res) => {
-  const params = []
-  let filter = ''
-  if (req.query.buildingId !== undefined) {
-    filter = ' WHERE buildingId = ?'
-    params.push(positiveId(req.query.buildingId, 'buildingId'))
+router.get('/api/rooms', (_req, res) => res.json(rooms))
+
+router.post('/api/rooms', (req, res) => {
+  if (typeof req.body.name !== 'string' || !req.body.name.trim() || req.body.name.trim().length > 120) {
+    return res.status(400).json({ error: true, message: 'name must contain between 1 and 120 characters' })
   }
-  const [rooms] = await pool.execute(`SELECT * FROM rooms${filter} ORDER BY roomId`, params)
-  res.json(rooms)
-}))
-
-router.get('/api/rooms/:roomId', asyncRoute(async (req, res) => {
-  res.json(await getRoom(positiveId(req.params.roomId, 'roomId')))
-}))
-
-router.post('/api/rooms', requireAdmin, asyncRoute(async (req, res) => {
-  const room = await saveRoom(null, roomInput(req.body))
-  res.location(`/api/rooms/${room.roomId}`).status(201).json(room)
-}))
-
-router.put('/api/rooms/:roomId', requireAdmin, asyncRoute(async (req, res) => {
-  res.json(await saveRoom(positiveId(req.params.roomId, 'roomId'), roomInput(req.body)))
-}))
-
-router.delete('/api/rooms/:roomId', requireAdmin, asyncRoute(async (req, res) => {
-  await deleteRoom(positiveId(req.params.roomId, 'roomId'))
-  res.sendStatus(204)
-}))
+  const name = req.body.name.trim()
+  const capacity = req.body.capacity
+  if (!Number.isInteger(capacity) || capacity < 1 || capacity > 1000) {
+    return res.status(400).json({ error: true, message: 'capacity must be an integer between 1 and 1000' })
+  }
+  const room = { id: nextId++, name, capacity }
+  rooms.push(room)
+  res.status(201).json(room)
+})
 
 export default router

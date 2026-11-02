@@ -1,0 +1,15 @@
+$kind: collection
+description: Lancer npm run dev, puis exécuter la collection dans cet ordre. Les données sont stockées en mémoire et sont effacées au redémarrage.
+variables:
+  baseUrl: http://localhost:3000
+  bookingDate: ""
+  roomId: ""
+  studentId: ""
+  reservationId: ""
+scripts:
+  - type: http:beforeRequest
+    code: |-
+      const tomorrow = new Date();
+      tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+      pm.collectionVariables.set("bookingDate", tomorrow.toISOString().slice(0, 10));
+    language: text/javascript

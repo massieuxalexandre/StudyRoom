@@ -1,44 +1,31 @@
-// Lab 5, pages 3 à 6 — Exécuter avec : node js-practice.js
-import {
-  doctors,
-  patients,
-  addDoctor,
-  findDoctor,
-  filterByAge,
-  addPatient,
-  createAppointment,
-  getHospitalData
-} from './hospitalData.js'
-
-// 2.1 — Variables et types de données.
-console.log('\n2.1 — Variables and data types')
-const hospitalName = 'Central Hospital'
-let numberOfDoctors = doctors.length
+const hopital = 'TheHospital'
+const numberOfDoctors = 5
 let isOpen = true
 
-if (isOpen) {
-  console.log(`Welcome to ${hospitalName}! We have ${numberOfDoctors} doctors currently available.`)
-}
+console.log('Welcome to ' + hopital + '! We have ' + numberOfDoctors + ' doctors available. Is the hospital open? ' + isOpen)
 
 isOpen = false
-if (!isOpen) {
-  console.log(`${hospitalName} is currently closed.`)
+console.log('Hospital status : ' + isOpen)
+
+const doctors = ['Dr. Smith', 'Dr. Johnson', 'Dr. Lee', 'Dr. Brown', 'Dr. Davis']
+
+for (let i = 0; i < doctors.length; i++) {
+  console.log('Doctor ' + (i + 1) + ': ' + doctors[i])
 }
 
-// 2.2 — Tableaux, boucle for...of et recherche.
-console.log('\n2.2 — Arrays and loops')
-for (const [index, name] of doctors.entries()) {
-  console.log(`Doctor #${index + 1}: ${name}`)
+doctors.push('Dr. Wilson')
+
+function findDoctor (name) {
+  for (let i = 0; i < doctors.length; i++) {
+    if (doctors[i] === name) {
+      return 'Doctor ' + name + ' is available.'
+    }
+  }
+  return 'Doctor ' + name + ' is not available.'
 }
 
-addDoctor('Dr. Martin') // La fonction ajoute le nom avec push().
-numberOfDoctors = doctors.length
-console.log(`Updated doctor count: ${numberOfDoctors}`)
-console.log('Dr. Lee:', findDoctor('Dr. Lee'))
-console.log('Dr. Unknown:', findDoctor('Dr. Unknown'))
+console.log(findDoctor('Dr. Lee'))
 
-// 2.3 — Objets et données imbriquées.
-console.log('\n2.3 — Objects and nested data')
 const patient = {
   name: 'Alice Martin',
   age: 34,
@@ -46,36 +33,35 @@ const patient = {
   doctor: { name: 'Dr. Lee', specialty: 'Cardiology' }
 }
 
-console.log('Doctor name:', patient.doctor.name)
-console.log('Number of conditions:', patient.conditions.length)
-console.log(`${patient.name} is treated by ${patient.doctor.name} (${patient.doctor.specialty}).`)
+console.log('Patient Name: ' + patient.name)
+console.log('Patient Conditions: ' + patient.conditions)
+console.log(patient.name + ' is treated by ' + patient.doctor.name + ' (' + patient.doctor.specialty + ')')
+
 patient.conditions.push('anxiety')
-console.log('Updated patient:', patient)
+console.log('conditions of ' + patient.name + ' updated : ' + patient.conditions)
 
-// 2.4 — Fonctions et filtrage d'un tableau d'objets.
-console.log('\n2.4 — Functions and array filtering')
-console.log('Patients older than 30:', filterByAge(30))
-console.log('New patient:', addPatient('Paul', 40))
-console.log('Updated patients:', patients)
+const patients = [
+  { id: 1, name: 'Alice Martin', age: 34 },
+  { id: 2, name: 'John Doe', age: 45 },
+  { id: 3, name: 'Marie Curie ', age: 29 }
+]
 
-// 2.5 — Les données et fonctions sont exportées par hospitalData.js.
-// main.js montre leur import et leur utilisation : node main.js
-
-// 2.6 — Un appel valide, puis un appel incomplet intercepté par catch.
-console.log('\n2.6 — Error handling and validation')
-try {
-  console.log('Appointment:', createAppointment('Dr. Lee', 'Alice', '2026-11-15'))
-  createAppointment('Dr. Lee')
-} catch (err) {
-  console.error('Error:', err.message)
+function filterByAge (minAge) {
+  for (const patient of patients) {
+    if (patient.age >= minAge) {
+      console.log(patient)
+    }
+  }
 }
 
-// 2.7 — Attendre une promesse avec async/await.
-console.log('\n2.7 — Asynchronous code')
-async function showData () {
-  console.log('Fetching hospital data...')
-  const data = await getHospitalData()
-  console.log('Data loaded:', data)
+function addPatient (name, age) {
+  const newId = patients.length + 1
+  patients.push({
+    id: newId,
+    name,
+    age
+  })
 }
 
-await showData()
+addPatient('Bob Lenon', 100)
+filterByAge(30)
