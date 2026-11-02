@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "StudyRoom API",
-    "description": "Lancer après npm run db:init et npm run db:seed. Exécuter dans cet ordre. Le scénario conserve une salle et une réservation annulée pour préserver leur historique.",
+    "name": "StudyRoom API - Lab 5",
+    "description": "Lancer npm run dev, puis exécuter la collection dans cet ordre. Les données sont stockées en mémoire et sont effacées au redémarrage.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -10,15 +10,7 @@
       "value": "http://localhost:3000"
     },
     {
-      "key": "adminToken",
-      "value": ""
-    },
-    {
-      "key": "studentToken",
-      "value": ""
-    },
-    {
-      "key": "otherStudentToken",
+      "key": "bookingDate",
       "value": ""
     },
     {
@@ -26,11 +18,7 @@
       "value": ""
     },
     {
-      "key": "emptyRoomId",
-      "value": ""
-    },
-    {
-      "key": "timeSlotId",
+      "key": "studentId",
       "value": ""
     },
     {
@@ -53,7 +41,7 @@
   ],
   "item": [
     {
-      "name": "01 - Connexion administrateur",
+      "name": "01 - Créer une salle",
       "request": {
         "method": "POST",
         "header": [
@@ -62,13 +50,15 @@
             "value": "application/json"
           }
         ],
-        "url": "{{baseUrl}}/api/auth/login",
-        "auth": {
-          "type": "noauth"
-        },
+        "url": "{{baseUrl}}/api/rooms",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"email\": \"admin@studyroom.local\",\n  \"password\": \"AdminDemo123!\"\n}"
+          "raw": "{\n  \"name\": \"Salle Postman\",\n  \"capacity\": 6\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         }
       },
       "event": [
@@ -77,96 +67,19 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-              "pm.test(\"Session token\", () => pm.expect(pm.response.json().token).to.match(/^[a-f0-9]{64}$/));",
-              "if (pm.response.code === 200) pm.collectionVariables.set(\"adminToken\", pm.response.json().token);"
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"roomId\", pm.response.json().id);"
             ]
           }
         }
       ]
     },
     {
-      "name": "02 - Connexion Alice",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": "{{baseUrl}}/api/auth/login",
-        "auth": {
-          "type": "noauth"
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"email\": \"alice@studyroom.local\",\n  \"password\": \"StudentDemo123!\"\n}"
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-              "pm.test(\"Session token\", () => pm.expect(pm.response.json().token).to.match(/^[a-f0-9]{64}$/));",
-              "if (pm.response.code === 200) pm.collectionVariables.set(\"studentToken\", pm.response.json().token);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "03 - Connexion Bob",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": "{{baseUrl}}/api/auth/login",
-        "auth": {
-          "type": "noauth"
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"email\": \"bob@studyroom.local\",\n  \"password\": \"StudentDemo123!\"\n}"
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-              "pm.test(\"Session token\", () => pm.expect(pm.response.json().token).to.match(/^[a-f0-9]{64}$/));",
-              "if (pm.response.code === 200) pm.collectionVariables.set(\"otherStudentToken\", pm.response.json().token);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "04 - Écoles",
+      "name": "02 - Lister les salles",
       "request": {
         "method": "GET",
         "header": [],
-        "url": "{{baseUrl}}/api/schools",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{studentToken}}",
-              "type": "string"
-            }
-          ]
-        }
+        "url": "{{baseUrl}}/api/rooms"
       },
       "event": [
         {
@@ -182,65 +95,7 @@
       ]
     },
     {
-      "name": "05 - Bâtiments",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/api/schools/1/buildings",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{studentToken}}",
-              "type": "string"
-            }
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "06 - Salles du bâtiment",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/api/rooms?buildingId=1",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{studentToken}}",
-              "type": "string"
-            }
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "07 - Créer une salle",
+      "name": "03 - Refuser une salle invalide",
       "request": {
         "method": "POST",
         "header": [
@@ -250,163 +105,14 @@
           }
         ],
         "url": "{{baseUrl}}/api/rooms",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Salle Postman\",\n  \"capacity\": 6,\n  \"floor\": 1,\n  \"buildingId\": 1\n}"
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set(\"roomId\", pm.response.json().roomId);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "08 - Consulter la salle",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/api/rooms/{{roomId}}",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{studentToken}}",
-              "type": "string"
+          "raw": "{\n  \"name\": \"Salle invalide\",\n  \"capacity\": 0\n}",
+          "options": {
+            "raw": {
+              "language": "json"
             }
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
-            ]
           }
-        }
-      ]
-    },
-    {
-      "name": "09 - Modifier la salle",
-      "request": {
-        "method": "PUT",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": "{{baseUrl}}/api/rooms/{{roomId}}",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Salle Postman\",\n  \"capacity\": 8,\n  \"floor\": 1,\n  \"buildingId\": 1\n}"
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "10 - Création refusée à un étudiant",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": "{{baseUrl}}/api/rooms",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{studentToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Salle Postman\",\n  \"capacity\": 6,\n  \"floor\": 1,\n  \"buildingId\": 1\n}"
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "11 - Données invalides",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": "{{baseUrl}}/api/rooms",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Salle Postman\",\n  \"capacity\": 0,\n  \"floor\": 1,\n  \"buildingId\": 1\n}"
         }
       },
       "event": [
@@ -422,76 +128,7 @@
       ]
     },
     {
-      "name": "12 - Définir un créneau",
-      "request": {
-        "method": "PUT",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": "{{baseUrl}}/api/rooms/{{roomId}}/availability",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"timeSlots\": [\n    {\n      \"date\": \"{{bookingDate}}\",\n      \"startTime\": \"14:00\",\n      \"endTime\": \"15:00\",\n      \"available\": true\n    }\n  ]\n}"
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-              "if (pm.response.code === 200) pm.collectionVariables.set(\"timeSlotId\", pm.response.json()[0].timeSlotId);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "13 - Consulter les disponibilités",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/api/rooms/{{roomId}}/availability?date={{bookingDate}}",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{studentToken}}",
-              "type": "string"
-            }
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-              "pm.test(\"Slot available\", () => pm.expect(pm.response.json()[0].available).to.eql(true));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "14 - Réserver",
+      "name": "04 - Créer un étudiant",
       "request": {
         "method": "POST",
         "header": [
@@ -500,20 +137,15 @@
             "value": "application/json"
           }
         ],
-        "url": "{{baseUrl}}/api/reservations",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{studentToken}}",
-              "type": "string"
-            }
-          ]
-        },
+        "url": "{{baseUrl}}/api/students",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"timeSlotId\": \"{{timeSlotId}}\"\n}"
+          "raw": "{\n  \"name\": \"Alice Postman\",\n  \"email\": \"alice@example.com\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         }
       },
       "event": [
@@ -523,14 +155,88 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set(\"reservationId\", pm.response.json().reservationId);"
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"studentId\", pm.response.json().id);"
             ]
           }
         }
       ]
     },
     {
-      "name": "15 - Refuser la double réservation",
+      "name": "05 - Lister les étudiants",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/students"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Array\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Refuser un étudiant invalide",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/students",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Alice\",\n  \"email\": \"invalide\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Consulter les disponibilités",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/rooms/{{roomId}}/availability?date={{bookingDate}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Array\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));",
+              "pm.test(\"Créneau libre\", () => pm.expect(pm.response.json()[0].available).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Réserver",
       "request": {
         "method": "POST",
         "header": [
@@ -540,19 +246,48 @@
           }
         ],
         "url": "{{baseUrl}}/api/reservations",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{otherStudentToken}}",
-              "type": "string"
-            }
-          ]
-        },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"timeSlotId\": \"{{timeSlotId}}\"\n}"
+          "raw": "{\n  \"roomId\": \"{{roomId}}\",\n  \"studentId\": \"{{studentId}}\",\n  \"date\": \"{{bookingDate}}\",\n  \"timeSlot\": \"09:00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"reservationId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Refuser une double réservation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/reservations",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roomId\": \"{{roomId}}\",\n  \"studentId\": \"{{studentId}}\",\n  \"date\": \"{{bookingDate}}\",\n  \"timeSlot\": \"09:00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         }
       },
       "event": [
@@ -568,137 +303,11 @@
       ]
     },
     {
-      "name": "16 - Mes réservations",
+      "name": "10 - Lister les réservations",
       "request": {
         "method": "GET",
         "header": [],
-        "url": "{{baseUrl}}/api/reservations",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{studentToken}}",
-              "type": "string"
-            }
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "17 - Vue administrateur",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/api/reservations",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "18 - Annulation refusée à Bob",
-      "request": {
-        "method": "DELETE",
-        "header": [],
-        "url": "{{baseUrl}}/api/reservations/{{reservationId}}",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{otherStudentToken}}",
-              "type": "string"
-            }
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "19 - Annuler sa réservation",
-      "request": {
-        "method": "DELETE",
-        "header": [],
-        "url": "{{baseUrl}}/api/reservations/{{reservationId}}",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{studentToken}}",
-              "type": "string"
-            }
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "20 - Créneau libéré",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/api/rooms/{{roomId}}/availability",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{studentToken}}",
-              "type": "string"
-            }
-          ]
-        }
+        "url": "{{baseUrl}}/api/reservations"
       },
       "event": [
         {
@@ -707,154 +316,19 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-              "pm.test(\"Slot available again\", () => pm.expect(pm.response.json()[0].available).to.eql(true));"
+              "pm.test(\"Array\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));",
+              "pm.test(\"Réservation présente\", () => pm.expect(pm.response.json().some(r => r.id === pm.collectionVariables.get(\"reservationId\"))).to.eql(true));"
             ]
           }
         }
       ]
     },
     {
-      "name": "21 - Historique protégé à la suppression",
-      "request": {
-        "method": "DELETE",
-        "header": [],
-        "url": "{{baseUrl}}/api/rooms/{{roomId}}",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "22 - Créer une salle sans historique",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": "{{baseUrl}}/api/rooms",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Salle Postman\",\n  \"capacity\": 6,\n  \"floor\": 1,\n  \"buildingId\": 1\n}"
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set(\"emptyRoomId\", pm.response.json().roomId);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "23 - Supprimer une salle sans historique",
-      "request": {
-        "method": "DELETE",
-        "header": [],
-        "url": "{{baseUrl}}/api/rooms/{{emptyRoomId}}",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "24 - Déconnexion",
-      "request": {
-        "method": "POST",
-        "header": [],
-        "url": "{{baseUrl}}/api/auth/logout",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{studentToken}}",
-              "type": "string"
-            }
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "25 - Session révoquée",
+      "name": "11 - Vérifier le créneau occupé",
       "request": {
         "method": "GET",
         "header": [],
-        "url": "{{baseUrl}}/api/rooms",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{studentToken}}",
-              "type": "string"
-            }
-          ]
-        }
+        "url": "{{baseUrl}}/api/rooms/{{roomId}}/availability?date={{bookingDate}}"
       },
       "event": [
         {
@@ -862,28 +336,19 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Créneau occupé\", () => pm.expect(pm.response.json()[0].available).to.eql(false));"
             ]
           }
         }
       ]
     },
     {
-      "name": "26 - Déconnexion Bob",
+      "name": "12 - Annuler",
       "request": {
-        "method": "POST",
+        "method": "DELETE",
         "header": [],
-        "url": "{{baseUrl}}/api/auth/logout",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{otherStudentToken}}",
-              "type": "string"
-            }
-          ]
-        }
+        "url": "{{baseUrl}}/api/reservations/{{reservationId}}"
       },
       "event": [
         {
@@ -898,21 +363,11 @@
       ]
     },
     {
-      "name": "27 - Déconnexion administrateur",
+      "name": "13 - Vérifier le créneau libéré",
       "request": {
-        "method": "POST",
+        "method": "GET",
         "header": [],
-        "url": "{{baseUrl}}/api/auth/logout",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        }
+        "url": "{{baseUrl}}/api/rooms/{{roomId}}/availability?date={{bookingDate}}"
       },
       "event": [
         {
@@ -920,7 +375,27 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Créneau libre\", () => pm.expect(pm.response.json()[0].available).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 - Réservation absente",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/reservations/{{reservationId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
             ]
           }
         }

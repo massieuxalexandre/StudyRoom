@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/reservations"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "roomId": "{{roomId}}",
+      "studentId": "{{studentId}}",
+      "date": "{{bookingDate}}",
+      "timeSlot": "09:00"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 201", () => pm.response.to.have.status(201));
+      if (pm.response.code === 201) pm.collectionVariables.set("reservationId", pm.response.json().id);
+    language: text/javascript
+order: 8000

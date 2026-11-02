@@ -1,31 +1,13 @@
 name: CI
 on:
   push:
-    branches: [main, lab_5]
+    branches: [main, lab_5, 'feature/**']
   pull_request:
 permissions:
   contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
-    services:
-      mysql:
-        image: mysql:8.4
-        env:
-          MYSQL_ROOT_PASSWORD: ci_root
-          MYSQL_DATABASE: studyroom_test
-          MYSQL_USER: studyroom
-          MYSQL_PASSWORD: ci_studyroom
-        ports: ["3306:3306"]
-        options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci_root"
-          --health-interval=5s --health-timeout=5s --health-retries=30
-    env:
-      DB_HOST: 127.0.0.1
-      DB_PORT: 3306
-      DB_NAME: studyroom_test
-      DB_USER: studyroom
-      DB_PASSWORD: ci_studyroom
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

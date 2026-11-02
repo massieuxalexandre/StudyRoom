@@ -1,29 +1,29 @@
 import { Router } from 'express'
-import { authenticate, requireAdmin } from '../../middleware/auth.js'
-import { getRoom } from '../../services/catalog.js'
-import { listAvailability, updateAvailability } from '../../services/availability.js'
-import { asyncRoute, httpError } from '../../utils/http.js'
-import { positiveId, validDate, slotInput } from '../../utils/validation.js'
+import { rooms, reservations } from '../../data.js'
 
 const router = Router()
-const endpoint = '/api/rooms/:roomId/availability'
+const timeSlots = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00']
 
-router.get(endpoint, authenticate, asyncRoute(async (req, res) => {
-  const roomId = positiveId(req.params.roomId, 'roomId')
-  const date = req.query.date === undefined ? undefined : validDate(req.query.date)
-  await getRoom(roomId)
-  res.json(await listAvailability(roomId, date))
-}))
-
-router.put(endpoint, authenticate, requireAdmin, asyncRoute(async (req, res) => {
-  const roomId = positiveId(req.params.roomId, 'roomId')
-  if (!Array.isArray(req.body.timeSlots) || !req.body.timeSlots.length || req.body.timeSlots.length > 100) {
-    throw httpError(400, 'timeSlots must contain between 1 and 100 time slots')
+router.get('/api/rooms/:roomId/availability', (req, res) => {
+  if (!/^\d+$/.test(req.params.roomId) || !Number.isSafeInteger(Number(req.params.roomId)) || Number(req.params.roomId) < 1) {
+    return res.status(400).json({ error: true, message: 'Expected a positive integer ID' })
   }
-  if (req.body.timeSlots.some(slot => !slot || typeof slot !== 'object' || Array.isArray(slot))) {
-    throw httpError(400, 'Each time slot must be an object')
+  const roomId = Number(req.params.roomId)
+  const date = req.query.date
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return res.status(400).json({ error: true, message: 'date must use YYYY-MM-DD' })
   }
-  res.json(await updateAvailability(roomId, req.body.timeSlots.map(slotInput)))
-}))
+  const parsedDate = new Date(`${date}T00:00:00Z`)
+  if (Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== date) {
+    return res.status(400).json({ error: true, message: 'Invalid date' })
+  }
+  if (!rooms.some(room => room.id === roomId)) {
+    return res.status(404).json({ error: true, message: 'Room not found' })
+  }
+  res.json(timeSlots.map(timeSlot => ({
+    timeSlot,
+    available: !reservations.some(reservation => reservation.roomId === roomId && reservation.date === date && reservation.timeSlot === timeSlot)
+  })))
+})
 
 export default router

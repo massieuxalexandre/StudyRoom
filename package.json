@@ -11,15 +11,10 @@
     "dev": "nodemon src/index.js",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint .",
-    "db:init": "node scripts/init-db.js",
-    "db:seed": "node scripts/seed-db.js",
-    "test:postman": "node scripts/verify-postman.js"
+    "lint": "eslint ."
   },
   "dependencies": {
-    "dotenv": "^17.2.3",
-    "express": "^4.19.2",
-    "mysql2": "^3.15.3"
+    "express": "^4.19.2"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^4.0.13",
