@@ -1,23 +1,37 @@
 import { Router } from 'express'
-import { rooms } from '../../data.js'
+import { rooms, reservations } from '../../data.js'
+import { findResource, roomInput, httpError } from '../../utils/validation.js'
 
 const router = Router()
 let nextId = 1
 
 router.get('/api/rooms', (_req, res) => res.json(rooms))
 
+router.get('/api/rooms/:id', (req, res) => {
+  res.json(findResource(rooms, req.params.id, 'Room'))
+})
+
 router.post('/api/rooms', (req, res) => {
-  if (typeof req.body.name !== 'string' || !req.body.name.trim() || req.body.name.trim().length > 120) {
-    return res.status(400).json({ error: true, message: 'name must contain between 1 and 120 characters' })
-  }
-  const name = req.body.name.trim()
-  const capacity = req.body.capacity
-  if (!Number.isInteger(capacity) || capacity < 1 || capacity > 1000) {
-    return res.status(400).json({ error: true, message: 'capacity must be an integer between 1 and 1000' })
-  }
-  const room = { id: nextId++, name, capacity }
+  const data = roomInput(req.body)
+  const room = { id: nextId++, ...data }
   rooms.push(room)
-  res.status(201).json(room)
+  res.location(`/api/rooms/${room.id}`).status(201).json(room)
+})
+
+router.put('/api/rooms/:id', (req, res) => {
+  const room = findResource(rooms, req.params.id, 'Room')
+  const data = roomInput(req.body)
+  Object.assign(room, data)
+  res.json(room)
+})
+
+router.delete('/api/rooms/:id', (req, res) => {
+  const room = findResource(rooms, req.params.id, 'Room')
+  if (reservations.some(reservation => reservation.roomId === room.id)) {
+    throw httpError(409, 'Cancel this room\'s reservations before deleting it')
+  }
+  rooms.splice(rooms.indexOf(room), 1)
+  res.sendStatus(204)
 })
 
 export default router

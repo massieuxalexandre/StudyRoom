@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/students/{{studentId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", () => pm.response.to.have.status(200));
+      pm.test("Identifiant conservé", () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get("studentId"))));
+    language: text/javascript
+order: 8000

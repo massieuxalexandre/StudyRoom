@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/students/{{studentId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Alice Martin",
+      "email": "alice.{{runId}}@example.com",
+      "id": -1
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", () => pm.response.to.have.status(200));
+      pm.test("Identifiant conservé", () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get("studentId"))));
+      pm.test("Nom mis à jour", () => pm.expect(pm.response.json().name).to.eql("Alice Martin"));
+    language: text/javascript
+order: 9000
