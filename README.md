@@ -21,6 +21,8 @@ PORT=3001 npm run dev
 
 Pour une explication pas à pas, lire **[le guide du Lab 6](docs/LAB6.md)**.
 
+Pour préparer l’oral de 10 minutes, lire **[le plan de présentation](docs/PRESENTATION-LAB6.md)**. Après avoir lancé le serveur sur le port 3001, exécuter `npm run demo:lab6` dans un second terminal. La démo vérifie ses réponses et nettoie uniquement les objets qu’elle a créés.
+
 ## Les trois entités
 
 | Entité | Champs à envoyer pour POST et PUT |
