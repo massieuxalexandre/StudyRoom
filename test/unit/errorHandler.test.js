@@ -28,4 +28,11 @@ describe('errorHandler', () => {
     expect(res.statusCode).toBe(418)
     expect(res.body).toEqual({ error: true, message: 'teapot' })
   })
+
+  it('hides internal exception details in 500 responses', () => {
+    const res = makeRes()
+    errorHandler(new Error('Private implementation details'), {}, res, () => {})
+    expect(res.statusCode).toBe(500)
+    expect(res.body).toEqual({ error: true, message: 'Internal Server Error' })
+  })
 })
