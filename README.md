@@ -1,6 +1,8 @@
-# StudyRoom — Lab 5
+# StudyRoom — Labs 5 et 6
 
-API REST de réservation de salles d'étude avec Node.js et Express. Comme dans les exemples du lab 5, les données sont stockées dans des tableaux JavaScript. Elles sont effacées à chaque redémarrage du serveur.
+Une API Express pour réserver une salle d’étude. Le Lab 6 complète le **CRUD** : créer, lire, modifier et supprimer les salles, les étudiants et les réservations.
+
+Les données sont de simples tableaux JavaScript dans `src/data.js`. Elles disparaissent au redémarrage. Le projet se lance avec Node.js, sans base de données ni Docker.
 
 ## Démarrer
 
@@ -11,44 +13,69 @@ npm ci
 npm run dev
 ```
 
-L'API écoute sur http://localhost:3000. Aucun serveur de base de données, Docker ou fichier `.env` n'est nécessaire.
+L’API écoute sur `http://localhost:3000`. Si ce port est déjà occupé :
 
-## Routes
-
-| Méthode | Route | Description |
-|---|---|---|
-| GET | `/api/rooms` | Lister les salles |
-| POST | `/api/rooms` | Ajouter une salle |
-| GET | `/api/students` | Lister les étudiants |
-| POST | `/api/students` | Ajouter un étudiant |
-| GET | `/api/reservations` | Lister les réservations |
-| POST | `/api/reservations` | Réserver un créneau |
-| DELETE | `/api/reservations/:id` | Annuler une réservation |
-| GET | `/api/rooms/:roomId/availability?date=YYYY-MM-DD` | Consulter les disponibilités |
-
-Créer d'abord une salle :
-
-```json
-{ "name": "Salle A101", "capacity": 6 }
+```sh
+PORT=3001 npm run dev
 ```
 
-Puis un étudiant :
+Pour une explication pas à pas, lire **[le guide du Lab 6](docs/LAB6.md)**.
+
+## Les trois entités
+
+| Entité | Champs à envoyer pour POST et PUT |
+|---|---|
+| Salle (`rooms`) | `name` : texte de 1 à 120 caractères ; `capacity` : entier de 1 à 1000 |
+| Étudiant (`students`) | `name` et `email` : textes de 1 à 120 caractères ; email valide |
+| Réservation (`reservations`) | `roomId`, `studentId`, `date` au format `YYYY-MM-DD`, `timeSlot` |
+
+Chaque objet reçoit un `id` numérique créé par le serveur. Cet identifiant ne change pas lors d’une modification et n’est pas réutilisé après une suppression, pendant la vie du serveur. Les champs supplémentaires du corps JSON sont ignorés.
+
+Les noms sont nettoyés des espaces en début/fin et les emails sont normalisés en minuscules. Les identifiants de référence d’une réservation acceptent un entier positif ou sa représentation en texte.
+
+## Les 15 routes CRUD
+
+| Action | Salles | Étudiants | Réservations |
+|---|---|---|---|
+| Lister | `GET /api/rooms` | `GET /api/students` | `GET /api/reservations` |
+| Lire un objet | `GET /api/rooms/:id` | `GET /api/students/:id` | `GET /api/reservations/:id` |
+| Créer | `POST /api/rooms` | `POST /api/students` | `POST /api/reservations` |
+| Modifier | `PUT /api/rooms/:id` | `PUT /api/students/:id` | `PUT /api/reservations/:id` |
+| Supprimer | `DELETE /api/rooms/:id` | `DELETE /api/students/:id` | `DELETE /api/reservations/:id` |
+
+`PUT` reçoit **tous les champs métier** de l’entité. Exemple pour modifier une salle :
 
 ```json
-{ "name": "Alice", "email": "alice@example.com" }
+{ "name": "Salle A101", "capacity": 8 }
 ```
 
-Utiliser leurs identifiants `id` retournés par l'API pour réserver :
+## Réserver une salle
+
+Créer d’abord une salle et un étudiant, puis utiliser leurs identifiants retournés par l’API :
 
 ```json
 { "roomId": 1, "studentId": 1, "date": "2027-01-15", "timeSlot": "09:00" }
 ```
 
-Les créneaux durent une heure et commencent à `09:00`, `10:00`, `11:00`, `14:00`, `15:00` ou `16:00`. Une même salle ne peut être réservée deux fois pour la même date et le même créneau. L'annulation supprime la réservation et libère le créneau.
+Les créneaux durent une heure et commencent à `09:00`, `10:00`, `11:00`, `14:00`, `15:00` ou `16:00`. Une salle ne peut avoir qu’une réservation pour une même date et un même créneau. Une réservation peut être modifiée pour conserver son propre créneau.
 
-Réponses : `200` pour les lectures, `201` pour les créations, `204` pour une annulation, `400` pour des données invalides, `404` pour une ressource absente et `409` pour un créneau déjà réservé. Les erreurs retournent `{ "error": true, "message": "…" }`.
+`GET /api/rooms/:roomId/availability?date=YYYY-MM-DD` calcule les disponibilités. Déplacer une réservation libère l’ancien créneau ; l’annuler libère son créneau.
 
-Les routes du lab 4 sont conservées : `/`, `/health`, `/version`, `/info` et `/boom` (erreur 500 volontaire).
+Avant de supprimer une salle ou un étudiant, annuler les réservations qui le référencent. Sinon, l’API refuse la suppression avec `409`, pour garder des données cohérentes. Il n’y a pas de suppression en cascade.
+
+## Réponses HTTP
+
+| Code | Signification |
+|---|---|
+| `200` | Lecture ou modification réussie |
+| `201` | Création réussie, objet retourné avec son `id` |
+| `204` | Suppression réussie, sans corps de réponse |
+| `400` | Identifiant invalide, champ manquant ou données invalides |
+| `404` | Objet absent ou référence à une salle/un étudiant absent |
+| `409` | Créneau déjà occupé ou suppression d’un objet encore référencé |
+| `500` | Erreur interne, avec message générique |
+
+Les erreurs ont la forme `{ "error": true, "message": "…" }`. Une validation refusée ne modifie pas les données. Les routes techniques des labs précédents sont conservées : `/`, `/health`, `/version`, `/info` et `/boom` (erreur 500 volontaire).
 
 ## Tests et CI
 
@@ -57,18 +84,29 @@ npm run lint
 npm test -- --coverage
 ```
 
-La CI exécute ces vérifications sur le code de l'API. `vitest.config.js` configure la couverture et impose au moins 80 % des lignes, instructions et fonctions. Le rapport se trouve dans `coverage/index.html`. Les tests utilisent uniquement les tableaux en mémoire, sans téléchargement ni lancement de base de données.
+Les fichiers `test/rooms.test.js`, `test/students.test.js` et `test/reservations.test.js` vérifient le CRUD, les validations et les conflits. `test/studyroom.test.js` conserve les scénarios du Lab 5. Les tests n’appellent aucun service externe.
+
+La CI existante exécute l’installation, le lint et tous les tests avec couverture. Elle impose au moins 80 % des lignes, instructions et fonctions, et 70 % des branches. Le rapport HTML local est `coverage/index.html`.
 
 ## Postman
 
-Démarrer l'API, importer `postman/StudyRoom.postman_collection.json` dans Postman et exécuter la collection dans l'ordre. Elle crée une salle et un étudiant, réserve un créneau, vérifie le conflit puis annule. Les identifiants et la date du lendemain sont renseignés automatiquement.
+Démarrer le serveur puis importer **`postman/StudyRoom-Lab6.postman_collection.json`** dans Postman. Exécuter la collection dans l’ordre : elle crée ses propres objets, vérifie le CRUD et les erreurs, puis supprime ses objets. Les identifiants et la date sont renseignés automatiquement.
 
-Le dossier `/postman/` et l'export de la collection sont demandés page 10, section 4.6 du lab 5. Le nom est adapté au projet StudyRoom.
+La variable `baseUrl` vaut `http://localhost:3000`. L’adapter si le serveur utilise un autre port. Avec le CLI Postman installé :
 
-## Organisation et rendu
+```sh
+postman collection run postman/StudyRoom-Lab6.postman_collection.json --no-report-events
+```
 
-Les quatre modules métier sont dans `src/routes/auto/` : `rooms`, `students`, `reservations` et `availability`. Les tableaux partagés sont dans `src/data.js` et les tests métier dans `test/studyroom.test.js`.
+La collection et les fichiers YAML du Lab 5 sont conservés dans `postman/`.
 
-Les exercices JavaScript de la section 2 (`src/js-practice.js`, `src/hospitalData.js`, `src/main.js`) sont gérés séparément par l'équipe. Ils sont exclus du lint et de la couverture de l'API. Ils se lancent avec `node src/js-practice.js` et `node src/main.js`.
+## Où lire le code ?
 
-Chaque étudiant doit implémenter et tester une route. Conserver le suivi Jira, les branches et commits liés aux tâches, les PR et la CI du lab précédent. Le dépôt doit être public et son URL ajoutée au fichier « SED Groups ».
+- `src/routes/auto/` : routes Express, une entité par fichier.
+- `src/data.js` : les trois tableaux partagés en mémoire.
+- `src/utils/validation.js` : validation des identifiants, dates et créneaux autorisés.
+- `src/utils/errorHandler.js` : middleware d’erreurs JSON.
+- `test/` : tests HTTP et tests unitaires.
+- `docs/LAB6.md` : explications, démonstration et suivi Jira.
+
+Les exercices JavaScript du Lab 5 restent à la racine : `node js-practice.js` et `node main.js`.
