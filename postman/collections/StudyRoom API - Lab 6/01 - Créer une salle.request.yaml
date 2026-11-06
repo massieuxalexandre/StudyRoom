@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/rooms"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Salle Postman Lab 6",
+      "capacity": 6
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 201", () => pm.response.to.have.status(201));
+      if (pm.response.code === 201) pm.collectionVariables.set("roomId", pm.response.json().id);
+    language: text/javascript
+order: 1000

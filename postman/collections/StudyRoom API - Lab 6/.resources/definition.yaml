@@ -1,0 +1,20 @@
+$kind: collection
+description: "CRUD complet du lab 6 : salles, étudiants, réservations. Lancer npm run dev puis exécuter dans l’ordre. Le scénario nettoie uniquement les ressources qu’il crée."
+variables:
+  baseUrl: "http://localhost:3000"
+  bookingDate: ""
+  runId: ""
+  roomId: ""
+  studentId: ""
+  reservationId: ""
+  otherReservationId: ""
+scripts:
+  - type: http:beforeRequest
+    code: |-
+      if (pm.info.requestName === "01 - Créer une salle") {
+        const tomorrow = new Date();
+        tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+        pm.collectionVariables.set("bookingDate", tomorrow.toISOString().slice(0, 10));
+        pm.collectionVariables.set("runId", pm.variables.replaceIn("{{$guid}}"));
+      }
+    language: text/javascript

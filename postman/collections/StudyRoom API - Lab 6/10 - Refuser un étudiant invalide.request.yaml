@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/students/{{studentId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Alice Postman",
+      "email": "invalid"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 400", () => pm.response.to.have.status(400));
+    language: text/javascript
+order: 10000

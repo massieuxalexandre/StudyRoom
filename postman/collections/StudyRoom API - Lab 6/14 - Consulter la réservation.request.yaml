@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/reservations/{{reservationId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", () => pm.response.to.have.status(200));
+      pm.test("Identifiant conservé", () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get("reservationId"))));
+    language: text/javascript
+order: 14000

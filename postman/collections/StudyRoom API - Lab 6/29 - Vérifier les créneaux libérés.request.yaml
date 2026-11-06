@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/rooms/{{roomId}}/availability?date={{bookingDate}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", () => pm.response.to.have.status(200));
+      pm.test("Tous les créneaux sont libres", () => pm.expect(pm.response.json().every(slot => slot.available)).to.eql(true));
+    language: text/javascript
+order: 29000

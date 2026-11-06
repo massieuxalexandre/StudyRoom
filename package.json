@@ -11,7 +11,9 @@
     "dev": "nodemon src/index.js",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "postman:generate": "node scripts/generate-postman.js",
+    "test:postman": "node scripts/verify-postman.js"
   },
   "dependencies": {
     "express": "^4.19.2"
