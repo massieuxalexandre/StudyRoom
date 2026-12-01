@@ -1,41 +1,91 @@
-# StudyRoom — Labs 5 et 6
+# StudyRoom - Labs 5, 6 et 7
 
-Une API Express pour réserver une salle d’étude. Le Lab 6 complète le **CRUD** : créer, lire, modifier et supprimer les salles, les étudiants et les réservations.
+Une API Express pour réserver une salle d'étude, structurée selon l'architecture **MVC (Model - Controller - Routes)** avec persistance **MongoDB Atlas** via **Mongoose**.
 
-Les données sont de simples tableaux JavaScript dans `src/data.js`. Elles disparaissent au redémarrage. Le projet se lance avec Node.js, sans base de données ni Docker.
+Le Lab 7 remplace le stockage en mémoire des Labs 5 et 6 par une base MongoDB réelle, des schémas Mongoose enrichis (validations, middlewares, query helpers, index) et une suite séparée de tests unitaires et d'intégration.
 
-## Démarrer
+## Prérequis et configuration
 
-Prérequis : Node.js >= 22.14.
+- Node.js `>= 22.14`
+- Un cluster **MongoDB Atlas** (ou une instance MongoDB accessible via `MONGO_URI`)
+- `mongosh` installé localement pour inspecter la base de données (optionnel)
+
+Installer les dépendances puis créer le fichier `.env` à partir du modèle fourni :
 
 ```sh
 npm ci
+cp .env.example .env
+```
+
+Renseigner les variables dans `.env` (ce fichier est ignoré par Git et ne doit jamais être commité) :
+
+```env
+MONGO_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/studyroom?retryWrites=true&w=majority
+PORT=3000
+```
+
+## Démarrer l'API
+
+```sh
+npm start
+```
+
+Ou en mode développement avec rechargement automatique :
+
+```sh
 npm run dev
 ```
 
-L’API écoute sur `http://localhost:3000`. Si ce port est déjà occupé :
+Au démarrage, le serveur se connecte à MongoDB et affiche dans la console :
+
+```text
+Connected to MongoDB: <db-name>
+API running at http://localhost:<port>
+```
+
+Par défaut, l'API écoute sur `http://localhost:3000`. Pour utiliser un autre port ponctuellement :
 
 ```sh
 PORT=3001 npm run dev
 ```
 
-Pour une explication pas à pas, lire **[le guide du Lab 6](docs/LAB6.md)**.
+## Inspecter la base avec `mongosh`
 
-Pour préparer l’oral de 10 minutes, lire **[le plan de présentation](docs/PRESENTATION-LAB6.md)**. Après avoir lancé le serveur sur le port 3001, exécuter `npm run demo:lab6` dans un second terminal. La démo vérifie ses réponses et nettoie uniquement les objets qu’elle a créés.
+Une fois connecté au cluster MongoDB Atlas avec `mongosh` :
+
+```sh
+mongosh "<MONGO_URI>"
+```
+
+Commandes utiles dans le shell `mongosh` :
+
+```js
+show dbs
+use studyroom
+show collections
+db.rooms.find().pretty()
+db.rooms.countDocuments()
+```
 
 ## Les trois entités
 
-| Entité | Champs à envoyer pour POST et PUT |
-|---|---|
-| Salle (`rooms`) | `name` : texte de 1 à 120 caractères ; `capacity` : entier de 1 à 1000 |
-| Étudiant (`students`) | `name` et `email` : textes de 1 à 120 caractères ; email valide |
-| Réservation (`reservations`) | `roomId`, `studentId`, `date` au format `YYYY-MM-DD`, `timeSlot` |
+| Entité | Collection | Champs métier à envoyer pour POST et PUT |
+|---|---|---|
+| Salle (`Room`) | `rooms` | `name` : texte de 1 à 120 caractères ; `capacity` : entier de 1 à 1000 |
+| Étudiant (`Student`) | `students` | `name` et `email` : textes de 1 à 120 caractères ; email valide |
+| Réservation (`Reservation`) | `reservations` | `roomId`, `studentId`, `date` au format `YYYY-MM-DD`, `timeSlot` |
 
-Chaque objet reçoit un `id` numérique créé par le serveur. Cet identifiant ne change pas lors d’une modification et n’est pas réutilisé après une suppression, pendant la vie du serveur. Les champs supplémentaires du corps JSON sont ignorés.
+Chaque document reçoit un identifiant MongoDB `_id` (`ObjectId` de 24 caractères hexadécimaux) au lieu de l'ancien `id` numérique du Lab 6. Cet identifiant reste inchangé lors d'une modification et les champs supplémentaires du corps JSON sont ignorés.
 
-Les noms sont nettoyés des espaces en début/fin et les emails sont normalisés en minuscules. Les identifiants de référence d’une réservation acceptent un entier positif ou sa représentation en texte.
+Les trois schémas Mongoose activent `timestamps: true` (`createdAt`, `updatedAt`) :
 
-## Les 15 routes CRUD
+- **`Room`** (`src/models/room.model.js`) : nettoie `name` avant sauvegarde (`pre('save')`), expose les query helpers `byMinCapacity` et `byName`, et empêche la suppression (`pre('findOneAndDelete')`) s'il reste une réservation liée.
+- **`Student`** (`src/models/student.model.js`) : nettoie `name`, normalise `email` en minuscules (`pre('save')`), expose `byEmail`, et empêche la suppression (`pre('findOneAndDelete')`) s'il reste une réservation liée.
+- **`Reservation`** (`src/models/reservation.model.js`) : référence `Room` et `Student` via `ObjectId`, vérifie l'existence des entités liées et l'absence de conflit avant sauvegarde (`pre('save')`), définit un index unique `{ roomId: 1, date: 1, timeSlot: 1 }`, et expose `forRoomAndDate` et `forStudent`.
+
+## Les 16 routes métier et 5 routes techniques
+
+### 15 routes CRUD + 1 route de disponibilité (16 endpoints métier)
 
 | Action | Salles | Étudiants | Réservations |
 |---|---|---|---|
@@ -44,8 +94,17 @@ Les noms sont nettoyés des espaces en début/fin et les emails sont normalisés
 | Créer | `POST /api/rooms` | `POST /api/students` | `POST /api/reservations` |
 | Modifier | `PUT /api/rooms/:id` | `PUT /api/students/:id` | `PUT /api/reservations/:id` |
 | Supprimer | `DELETE /api/rooms/:id` | `DELETE /api/students/:id` | `DELETE /api/reservations/:id` |
+| Disponibilités | `GET /api/rooms/:roomId/availability?date=YYYY-MM-DD` | | |
 
-`PUT` reçoit **tous les champs métier** de l’entité. Exemple pour modifier une salle :
+### 5 routes techniques
+
+- `GET /` : état de l'API (`{ ok: true, message: 'StudyRoom API' }`)
+- `GET /health` : vérification de santé (`200 OK`)
+- `GET /version` : version du package (`package.json`)
+- `GET /info` : informations applicatives et runtime Node.js
+- `GET /boom` : déclenche volontairement une erreur `500` pour tester le middleware d'erreur
+
+`PUT` attend tous les champs métier de l'entité. Exemple pour modifier une salle :
 
 ```json
 { "name": "Salle A101", "capacity": 8 }
@@ -53,62 +112,77 @@ Les noms sont nettoyés des espaces en début/fin et les emails sont normalisés
 
 ## Réserver une salle
 
-Créer d’abord une salle et un étudiant, puis utiliser leurs identifiants retournés par l’API :
+Créer d'abord une salle et un étudiant, puis utiliser leurs identifiants `_id` (24 caractères hexadécimaux) retournés par l'API :
 
 ```json
-{ "roomId": 1, "studentId": 1, "date": "2027-01-15", "timeSlot": "09:00" }
+{
+  "roomId": "674c1a2b3c4d5e6f7a8b9c01",
+  "studentId": "674c1a2b3c4d5e6f7a8b9c02",
+  "date": "2027-01-15",
+  "timeSlot": "09:00"
+}
 ```
 
-Les créneaux durent une heure et commencent à `09:00`, `10:00`, `11:00`, `14:00`, `15:00` ou `16:00`. Une salle ne peut avoir qu’une réservation pour une même date et un même créneau. Une réservation peut être modifiée pour conserver son propre créneau.
+Les créneaux durent une heure et commencent à `09:00`, `10:00`, `11:00`, `14:00`, `15:00` ou `16:00`. Une salle ne peut avoir qu'une réservation pour une même date et un même créneau. Une réservation peut être modifiée tout en conservant son propre créneau.
 
-`GET /api/rooms/:roomId/availability?date=YYYY-MM-DD` calcule les disponibilités. Déplacer une réservation libère l’ancien créneau ; l’annuler libère son créneau.
+`GET /api/rooms/:roomId/availability?date=YYYY-MM-DD` calcule les disponibilités à partir des réservations enregistrées en base. Déplacer ou annuler une réservation libère l'ancien créneau.
 
-Avant de supprimer une salle ou un étudiant, annuler les réservations qui le référencent. Sinon, l’API refuse la suppression avec `409`, pour garder des données cohérentes. Il n’y a pas de suppression en cascade.
+Avant de supprimer une salle ou un étudiant, annuler les réservations qui le référencent. Sinon, le middleware Mongoose `pre('findOneAndDelete')` refuse la suppression avec un statut `409`. Il n'y a pas de suppression en cascade.
 
 ## Réponses HTTP
 
 | Code | Signification |
 |---|---|
 | `200` | Lecture ou modification réussie |
-| `201` | Création réussie, objet retourné avec son `id` |
+| `201` | Création réussie, document retourné avec son `_id` |
 | `204` | Suppression réussie, sans corps de réponse |
-| `400` | Identifiant invalide, champ manquant ou données invalides |
-| `404` | Objet absent ou référence à une salle/un étudiant absent |
-| `409` | Créneau déjà occupé ou suppression d’un objet encore référencé |
+| `400` | Identifiant `ObjectId` invalide, champ manquant ou données invalides |
+| `404` | Document absent ou référence à une salle / un étudiant absent |
+| `409` | Créneau déjà occupé ou suppression d'un document encore référencé |
 | `500` | Erreur interne, avec message générique |
 
-Les erreurs ont la forme `{ "error": true, "message": "…" }`. Une validation refusée ne modifie pas les données. Les routes techniques des labs précédents sont conservées : `/`, `/health`, `/version`, `/info` et `/boom` (erreur 500 volontaire).
+Les erreurs ont la forme `{ "error": true, "message": "..." }`. Une validation refusée ne modifie pas la base de données.
 
-## Tests et CI
+## Tests, couverture et CI
 
 ```sh
 npm run lint
 npm test -- --coverage
 ```
 
-Les fichiers `test/rooms.test.js`, `test/students.test.js` et `test/reservations.test.js` vérifient le CRUD, les validations et les conflits. `test/studyroom.test.js` conserve les scénarios du Lab 5. Les tests n’appellent aucun service externe.
+La suite de tests est découpée en deux niveaux :
 
-La CI existante exécute l’installation, le lint et tous les tests avec couverture. Elle impose au moins 80 % des lignes, instructions et fonctions, et 70 % des branches. Le rapport HTML local est `coverage/index.html`.
+- **Tests unitaires** (`test/unit/`) : `appInfo.test.js`, `errorHandler.test.js`, `status.test.js` et `validation.test.js` testent les fonctions pures et utilitaires en isolation, sans base de données ni appels HTTP.
+- **Tests d'intégration** (`test/integration/`) : `roomsApi.test.js`, `studentsApi.test.js`, `reservationsApi.test.js`, `availabilityApi.test.js`, `systemAndDb.test.js`, `health.test.js`, `version.test.js`, `info.test.js` et `boom.test.js` exécutent de vraies requêtes HTTP via **Supertest** sur Express, les contrôleurs et les modèles **Mongoose** connectés à une base temporaire **mongodb-memory-server** (`test/helpers/mongoTestDb.js`), vidée via `deleteMany({})` avant chaque test.
+
+La configuration Vitest (`vitest.config.js`) et la CI GitHub Actions (`.github/workflows/ci.yml`) imposent les seuils suivants :
+
+- **80 %** minimum pour les lignes, les fonctions et les instructions (`statements`)
+- **70 %** minimum pour les branches
+
+Le rapport de couverture HTML local est généré dans `coverage/index.html`.
 
 ## Postman
 
-Démarrer le serveur puis importer **`postman/StudyRoom-Lab6.postman_collection.json`** dans Postman. Exécuter la collection dans l’ordre : elle crée ses propres objets, vérifie le CRUD et les erreurs, puis supprime ses objets. Les identifiants et la date sont renseignés automatiquement.
+Démarrer le serveur puis importer **`postman/StudyRoom-Lab7.postman_collection.json`** dans Postman. Exécuter la collection dans l'ordre : elle crée ses propres documents, récupère les `_id` MongoDB générés, vérifie le CRUD, les disponibilités et les cas d'erreur (`400`, `404`, `409`), puis supprime ses objets de test.
 
-La variable `baseUrl` vaut `http://localhost:3000`. L’adapter si le serveur utilise un autre port. Avec le CLI Postman installé :
+La variable `baseUrl` vaut `http://localhost:3000` (à adapter si le serveur utilise un autre port). Avec le CLI Postman :
 
 ```sh
-postman collection run postman/StudyRoom-Lab6.postman_collection.json --no-report-events
+postman collection run postman/StudyRoom-Lab7.postman_collection.json --no-report-events
 ```
 
-La collection et les fichiers YAML du Lab 5 sont conservés dans `postman/`.
+Les collections et fichiers YAML des Labs 5 et 6 restent conservés dans `postman/` (`StudyRoom-Lab6.postman_collection.json`, `StudyRoom.postman_collection.json` et `postman/collections/`).
 
-## Où lire le code ?
+## Architecture MVC (où lire le code ?)
 
-- `src/routes/auto/` : routes Express, une entité par fichier.
-- `src/data.js` : les trois tableaux partagés en mémoire.
-- `src/utils/validation.js` : validation des identifiants, dates et créneaux autorisés.
-- `src/utils/errorHandler.js` : middleware d’erreurs JSON.
-- `test/` : tests HTTP et tests unitaires.
-- `docs/LAB6.md` : explications, démonstration et suivi Jira.
+- `src/index.js` : point d'entrée, connexion à MongoDB puis démarrage du serveur Express.
+- `src/app.js` : configuration Express, montage des routeurs MVC, fallback `404` et middleware d'erreurs.
+- `src/db/mongo.js` : connexion Mongoose à MongoDB Atlas (`connectToDb`, `getDb`, `closeDb`).
+- `src/models/` : modèles Mongoose `Room` (`room.model.js`), `Student` (`student.model.js`) et `Reservation` (`reservation.model.js`).
+- `src/controllers/` : contrôleurs métier et système (`room.controller.js`, `student.controller.js`, `reservation.controller.js`, `availability.controller.js`, `system.controller.js`).
+- `src/routes/` : routeurs Express (`room.routes.js`, `student.routes.js`, `reservation.routes.js`, `system.routes.js`).
+- `src/utils/` : validation (`validation.js`), gestionnaire d'erreurs (`errorHandler.js`) et helpers applicatifs (`appInfo.js`, `status.js`).
+- `test/unit/` et `test/integration/` : tests unitaires et d'intégration avec `test/helpers/mongoTestDb.js`.
 
-Les exercices JavaScript du Lab 5 restent à la racine : `node js-practice.js` et `node main.js`.
+La documentation du Lab 6 reste disponible dans `docs/LAB6.md` et `docs/PRESENTATION-LAB6.md`. Les exercices JavaScript du Lab 5 restent à la racine (`js-practice.js`, `main.js`).
