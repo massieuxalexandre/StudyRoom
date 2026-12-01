@@ -15,7 +15,9 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "express": "^4.19.2"
+    "dotenv": "^18.0.10",
+    "express": "^4.19.2",
+    "mongodb": "^7.9.1"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^4.0.13",
