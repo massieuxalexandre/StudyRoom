@@ -1,12 +1,15 @@
 /**
  * Express app configuration.
  * Responsibilities:
- *  - Base routes (/, /health)
- *  - Auto-mount all routers in src/routes/auto/*.route.js
- *  - Global error handler (consistent JSON for errors)
+ *  - JSON body parsing and security headers
+ *  - Mount MVC routers (system, rooms, students, reservations)
+ *  - 404 fallback and global error handler
  */
 import express from 'express'
-import { readdir } from 'node:fs/promises'
+import systemRoutes from './routes/system.routes.js'
+import roomRoutes from './routes/room.routes.js'
+import studentRoutes from './routes/student.routes.js'
+import reservationRoutes from './routes/reservation.routes.js'
 import { errorHandler } from './utils/errorHandler.js'
 
 const app = express()
@@ -16,17 +19,11 @@ app.use((req, _res, next) => {
   req.body ??= {}
   next()
 })
-// Simple root + health endpoints
-app.get('/', (_req, res) => res.json({ ok: true, message: 'StudyRoom API' }))
-app.get('/health', (_req, res) => res.status(200).send('OK'))
 
-// Auto-mount all routers placed under src/routes/auto
-const autoDirectory = new URL('./routes/auto/', import.meta.url)
-const files = (await readdir(autoDirectory)).filter(name => name.endsWith('.route.js')).sort()
-for (const file of files) {
-  const { default: router } = await import(new URL(file, autoDirectory).href)
-  app.use(router)
-}
+app.use('/', systemRoutes)
+app.use('/api/rooms', roomRoutes)
+app.use('/api/students', studentRoutes)
+app.use('/api/reservations', reservationRoutes)
 
 // Global error middleware last
 app.use((_req, res) => res.status(404).json({ error: true, message: 'Route not found' }))
