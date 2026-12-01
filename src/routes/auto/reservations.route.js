@@ -1,15 +1,22 @@
 import { Router } from 'express'
 import { rooms, students, reservations } from '../../data.js'
+import { isPositiveId, isValidDate, timeSlots, validateId } from '../../utils/validation.js'
 
 const router = Router()
-const timeSlots = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00']
 let nextId = 1
+router.param('id', validateId)
 
 router.get('/api/reservations', (_req, res) => res.json(reservations))
 
-router.post('/api/reservations', (req, res) => {
+router.get('/api/reservations/:id', (req, res) => {
+  const reservation = reservations.find(reservation => reservation.id === Number(req.params.id))
+  if (!reservation) return res.status(404).json({ error: true, message: 'Reservation not found' })
+  res.json(reservation)
+})
+
+function validateReservation (req, res, next) {
   for (const value of [req.body.roomId, req.body.studentId]) {
-    if (!['string', 'number'].includes(typeof value) || !/^\d+$/.test(String(value)) || !Number.isSafeInteger(Number(value)) || Number(value) < 1) {
+    if (!isPositiveId(value)) {
       return res.status(400).json({ error: true, message: 'Expected a positive integer ID' })
     }
   }
@@ -19,8 +26,7 @@ router.post('/api/reservations', (req, res) => {
   if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     return res.status(400).json({ error: true, message: 'date must use YYYY-MM-DD' })
   }
-  const parsedDate = new Date(`${date}T00:00:00Z`)
-  if (Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== date) {
+  if (!isValidDate(date)) {
     return res.status(400).json({ error: true, message: 'Invalid date' })
   }
   const timeSlot = req.body.timeSlot
@@ -33,25 +39,49 @@ router.post('/api/reservations', (req, res) => {
   if (!students.some(student => student.id === studentId)) {
     return res.status(404).json({ error: true, message: 'Student not found' })
   }
-  if (reservations.some(reservation => reservation.roomId === roomId && reservation.date === date && reservation.timeSlot === timeSlot)) {
+  next()
+}
+
+function reservationFields (body) {
+  return { roomId: Number(body.roomId), studentId: Number(body.studentId), date: body.date, timeSlot: body.timeSlot }
+}
+
+function hasConflict (data, ignoredId) {
+  return reservations.some(reservation => reservation.id !== ignoredId &&
+    reservation.roomId === data.roomId && reservation.date === data.date && reservation.timeSlot === data.timeSlot)
+}
+
+router.post('/api/reservations', validateReservation, (req, res) => {
+  const data = reservationFields(req.body)
+  if (hasConflict(data)) {
     return res.status(409).json({ error: true, message: 'This room is already reserved for this date and time slot' })
   }
-  const reservation = { id: nextId++, roomId, studentId, date, timeSlot }
+  const reservation = { id: nextId++, ...data }
   reservations.push(reservation)
   res.status(201).json(reservation)
 })
 
-router.delete('/api/reservations/:id', (req, res) => {
-  if (!/^\d+$/.test(req.params.id) || !Number.isSafeInteger(Number(req.params.id)) || Number(req.params.id) < 1) {
-    return res.status(400).json({ error: true, message: 'Expected a positive integer ID' })
+router.put('/api/reservations/:id', validateReservation, (req, res) => {
+  const id = Number(req.params.id)
+  const reservation = reservations.find(reservation => reservation.id === id)
+  if (!reservation) return res.status(404).json({ error: true, message: 'Reservation not found' })
+  const data = reservationFields(req.body)
+  // Le contrôle ignore la réservation modifiée : garder son créneau est autorisé.
+  if (hasConflict(data, id)) {
+    return res.status(409).json({ error: true, message: 'This room is already reserved for this date and time slot' })
   }
+  Object.assign(reservation, data)
+  res.json(reservation)
+})
+
+router.delete('/api/reservations/:id', (req, res) => {
   const id = Number(req.params.id)
   const index = reservations.findIndex(reservation => reservation.id === id)
   if (index === -1) {
     return res.status(404).json({ error: true, message: 'Reservation not found' })
   }
   reservations.splice(index, 1)
-  res.sendStatus(204)
+  res.status(204).end()
 })
 
 export default router
