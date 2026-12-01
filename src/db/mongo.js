@@ -1,14 +1,11 @@
-import { MongoClient } from 'mongodb'
+import mongoose from 'mongoose'
 import dotenv from 'dotenv'
 
 dotenv.config({ quiet: true })
 
-let client
-let db
-
 export async function connectToDb () {
-  if (db) {
-    return db
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection.db
   }
 
   const uri = process.env.MONGO_URI
@@ -16,26 +13,18 @@ export async function connectToDb () {
     throw new Error('Missing MONGO_URI environment variable')
   }
 
-  if (!client) {
-    client = new MongoClient(uri)
-  }
-
-  await client.connect()
-  const candidateDb = client.db()
-  await candidateDb.command({ ping: 1 })
-  db = candidateDb
-  console.log('Connected to MongoDB:', db.databaseName)
-  return db
+  await mongoose.connect(uri)
+  await mongoose.connection.db.command({ ping: 1 })
+  console.log('Connected to MongoDB:', mongoose.connection.name)
+  return mongoose.connection.db
 }
 
 export function getDb () {
-  return db
+  return mongoose.connection.readyState === 1 ? mongoose.connection.db : undefined
 }
 
 export async function closeDb () {
-  if (client) {
-    await client.close()
-    client = undefined
+  if (mongoose.connection.readyState !== 0) {
+    await mongoose.disconnect()
   }
-  db = undefined
 }
