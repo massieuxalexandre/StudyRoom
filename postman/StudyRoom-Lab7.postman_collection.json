@@ -1,0 +1,1275 @@
+{
+  "info": {
+    "name": "StudyRoom API - Lab 7 - MongoDB MVC",
+    "description": "Collection Postman v2.1 pour Lab 7 (MongoDB Atlas, Mongoose ObjectIds _id, timestamps, architecture MVC). Lancer le serveur puis exécuter dans l’ordre : la collection crée ses propres documents et les supprime à la fin. DLNJP-23.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "bookingDate",
+      "value": ""
+    },
+    {
+      "key": "roomId",
+      "value": ""
+    },
+    {
+      "key": "studentId",
+      "value": ""
+    },
+    {
+      "key": "secondStudentId",
+      "value": ""
+    },
+    {
+      "key": "reservationId",
+      "value": ""
+    },
+    {
+      "key": "secondReservationId",
+      "value": ""
+    },
+    {
+      "key": "missingObjectId",
+      "value": "507f1f77bcf86cd799439011"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Créer une salle",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/rooms",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Salle Postman\",\n  \"capacity\": 6\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tomorrow = new Date();",
+              "tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);",
+              "pm.collectionVariables.set(\"bookingDate\", tomorrow.toISOString().slice(0, 10));",
+              "for (const key of [\"roomId\", \"studentId\", \"secondStudentId\", \"reservationId\", \"secondReservationId\"]) {",
+              "  pm.collectionVariables.set(key, \"\");",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.test(\"ObjectId _id valide\", () => pm.expect(json._id).to.match(/^[0-9a-f]{24}$/));",
+              "pm.test(\"Timestamps présents\", () => {",
+              "  pm.expect(json.createdAt).to.be.a(\"string\");",
+              "  pm.expect(json.updatedAt).to.be.a(\"string\");",
+              "});",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"roomId\", json._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Consulter la salle par _id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/rooms/{{roomId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test(\"Identifiant _id conservé\", () => pm.expect(json._id).to.eql(pm.collectionVariables.get(\"roomId\")));",
+              "pm.test(\"Timestamps présents\", () => {",
+              "  pm.expect(json.createdAt).to.be.a(\"string\");",
+              "  pm.expect(json.updatedAt).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Modifier la salle et préserver _id",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/rooms/{{roomId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \" Salle Postman modifiée \",\n  \"capacity\": 8,\n  \"_id\": \"{{missingObjectId}}\",\n  \"id\": 999\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test(\"Identifiant _id conservé\", () => pm.expect(json._id).to.eql(pm.collectionVariables.get(\"roomId\")));",
+              "pm.test(\"Champs modifiés\", () => pm.expect(json).to.include({ name: \"Salle Postman modifiée\", capacity: 8 }));",
+              "pm.test(\"Timestamps présents\", () => {",
+              "  pm.expect(json.createdAt).to.be.a(\"string\");",
+              "  pm.expect(json.updatedAt).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Vérifier la modification de la salle",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/rooms/{{roomId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test(\"Identifiant _id conservé\", () => pm.expect(json._id).to.eql(pm.collectionVariables.get(\"roomId\")));",
+              "pm.test(\"Capacité enregistrée\", () => pm.expect(json.capacity).to.eql(8));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Lister les salles",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/rooms"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test(\"Array\", () => pm.expect(json).to.be.an(\"array\"));",
+              "pm.test(\"Salle présente\", () => pm.expect(json.some(r => r._id === pm.collectionVariables.get(\"roomId\"))).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Refuser une salle invalide",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/rooms",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Salle invalide\",\n  \"capacity\": 0\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Erreur JSON\", () => pm.expect(pm.response.json()).to.include({ error: true }));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Refuser un identifiant invalide (abc)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/rooms/abc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Erreur JSON\", () => pm.expect(pm.response.json()).to.include({ error: true }));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Salle absente (ObjectId valide 404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/rooms/{{missingObjectId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Erreur JSON\", () => pm.expect(pm.response.json()).to.include({ error: true }));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Créer un étudiant",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/students",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Alice Postman\",\n  \"email\": \"alice@example.com\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.test(\"ObjectId _id valide\", () => pm.expect(json._id).to.match(/^[0-9a-f]{24}$/));",
+              "pm.test(\"Timestamps présents\", () => {",
+              "  pm.expect(json.createdAt).to.be.a(\"string\");",
+              "  pm.expect(json.updatedAt).to.be.a(\"string\");",
+              "});",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"studentId\", json._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Créer un second étudiant",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/students",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Claire Postman\",\n  \"email\": \"claire@example.com\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.test(\"ObjectId _id valide\", () => pm.expect(json._id).to.match(/^[0-9a-f]{24}$/));",
+              "pm.test(\"Timestamps présents\", () => {",
+              "  pm.expect(json.createdAt).to.be.a(\"string\");",
+              "  pm.expect(json.updatedAt).to.be.a(\"string\");",
+              "});",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"secondStudentId\", json._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Consulter l’étudiant par _id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/students/{{studentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test(\"Identifiant _id conservé\", () => pm.expect(json._id).to.eql(pm.collectionVariables.get(\"studentId\")));",
+              "pm.test(\"Timestamps présents\", () => {",
+              "  pm.expect(json.createdAt).to.be.a(\"string\");",
+              "  pm.expect(json.updatedAt).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - Modifier l’étudiant et préserver _id",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/students/{{studentId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \" Bob Postman \",\n  \"email\": \" BOB@EXAMPLE.COM \",\n  \"_id\": \"{{missingObjectId}}\",\n  \"id\": 999\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test(\"Identifiant _id conservé\", () => pm.expect(json._id).to.eql(pm.collectionVariables.get(\"studentId\")));",
+              "pm.test(\"Normalisation\", () => pm.expect(json).to.include({ name: \"Bob Postman\", email: \"bob@example.com\" }));",
+              "pm.test(\"Timestamps présents\", () => {",
+              "  pm.expect(json.createdAt).to.be.a(\"string\");",
+              "  pm.expect(json.updatedAt).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 - Vérifier la modification de l’étudiant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/students/{{studentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test(\"Identifiant _id conservé\", () => pm.expect(json._id).to.eql(pm.collectionVariables.get(\"studentId\")));",
+              "pm.test(\"Email enregistré\", () => pm.expect(json.email).to.eql(\"bob@example.com\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 - Lister les étudiants",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/students"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test(\"Array\", () => pm.expect(json).to.be.an(\"array\"));",
+              "pm.test(\"Étudiants présents\", () => {",
+              "  pm.expect(json.some(s => s._id === pm.collectionVariables.get(\"studentId\"))).to.eql(true);",
+              "  pm.expect(json.some(s => s._id === pm.collectionVariables.get(\"secondStudentId\"))).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 - Refuser un étudiant invalide",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/students",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Alice\",\n  \"email\": \"invalide\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Erreur JSON\", () => pm.expect(pm.response.json()).to.include({ error: true }));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 - Étudiant absent (ObjectId valide 404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/students/{{missingObjectId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Erreur JSON\", () => pm.expect(pm.response.json()).to.include({ error: true }));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 - Consulter les disponibilités",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/rooms/{{roomId}}/availability?date={{bookingDate}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Array\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));",
+              "pm.test(\"Créneau libre\", () => pm.expect(pm.response.json()[0].available).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 - Réserver (09:00)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/reservations",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roomId\": \"{{roomId}}\",\n  \"studentId\": \"{{studentId}}\",\n  \"date\": \"{{bookingDate}}\",\n  \"timeSlot\": \"09:00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.test(\"ObjectId _id valide\", () => pm.expect(json._id).to.match(/^[0-9a-f]{24}$/));",
+              "pm.test(\"Timestamps présents\", () => {",
+              "  pm.expect(json.createdAt).to.be.a(\"string\");",
+              "  pm.expect(json.updatedAt).to.be.a(\"string\");",
+              "});",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"reservationId\", json._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 - Créer une seconde réservation (11:00)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/reservations",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roomId\": \"{{roomId}}\",\n  \"studentId\": \"{{secondStudentId}}\",\n  \"date\": \"{{bookingDate}}\",\n  \"timeSlot\": \"11:00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.test(\"ObjectId _id valide\", () => pm.expect(json._id).to.match(/^[0-9a-f]{24}$/));",
+              "pm.test(\"Timestamps présents\", () => {",
+              "  pm.expect(json.createdAt).to.be.a(\"string\");",
+              "  pm.expect(json.updatedAt).to.be.a(\"string\");",
+              "});",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"secondReservationId\", json._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 - Consulter la réservation par _id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/reservations/{{reservationId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test(\"Identifiant _id conservé\", () => pm.expect(json._id).to.eql(pm.collectionVariables.get(\"reservationId\")));",
+              "pm.test(\"Créneau attendu\", () => pm.expect(json.timeSlot).to.eql(\"09:00\"));",
+              "pm.test(\"Timestamps présents\", () => {",
+              "  pm.expect(json.createdAt).to.be.a(\"string\");",
+              "  pm.expect(json.updatedAt).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 - Conserver son propre créneau",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/reservations/{{reservationId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roomId\": \"{{roomId}}\",\n  \"studentId\": \"{{studentId}}\",\n  \"date\": \"{{bookingDate}}\",\n  \"timeSlot\": \"09:00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test(\"Identifiant _id conservé\", () => pm.expect(json._id).to.eql(pm.collectionVariables.get(\"reservationId\")));",
+              "pm.test(\"Créneau attendu\", () => pm.expect(json.timeSlot).to.eql(\"09:00\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 - Déplacer la réservation à 10 h et préserver _id",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/reservations/{{reservationId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roomId\": \"{{roomId}}\",\n  \"studentId\": \"{{studentId}}\",\n  \"date\": \"{{bookingDate}}\",\n  \"timeSlot\": \"10:00\",\n  \"_id\": \"{{missingObjectId}}\",\n  \"id\": 999\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test(\"Identifiant _id conservé\", () => pm.expect(json._id).to.eql(pm.collectionVariables.get(\"reservationId\")));",
+              "pm.test(\"Créneau attendu\", () => pm.expect(json.timeSlot).to.eql(\"10:00\"));",
+              "pm.test(\"Timestamps présents\", () => {",
+              "  pm.expect(json.createdAt).to.be.a(\"string\");",
+              "  pm.expect(json.updatedAt).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 - Vérifier les disponibilités après déplacement",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/rooms/{{roomId}}/availability?date={{bookingDate}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test(\"Ancien créneau libéré\", () => pm.expect(json.find(s => s.timeSlot === \"09:00\").available).to.eql(true));",
+              "pm.test(\"Nouveau créneau occupé\", () => pm.expect(json.find(s => s.timeSlot === \"10:00\").available).to.eql(false));",
+              "pm.test(\"Second créneau occupé\", () => pm.expect(json.find(s => s.timeSlot === \"11:00\").available).to.eql(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 - Vérifier la modification de la réservation",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/reservations/{{reservationId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test(\"Identifiant _id conservé\", () => pm.expect(json._id).to.eql(pm.collectionVariables.get(\"reservationId\")));",
+              "pm.test(\"Créneau attendu\", () => pm.expect(json.timeSlot).to.eql(\"10:00\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 - Revenir au créneau de 9 h",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/reservations/{{reservationId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roomId\": \"{{roomId}}\",\n  \"studentId\": \"{{studentId}}\",\n  \"date\": \"{{bookingDate}}\",\n  \"timeSlot\": \"09:00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test(\"Identifiant _id conservé\", () => pm.expect(json._id).to.eql(pm.collectionVariables.get(\"reservationId\")));",
+              "pm.test(\"Créneau attendu\", () => pm.expect(json.timeSlot).to.eql(\"09:00\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "26 - Refuser une double réservation (POST 409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/reservations",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roomId\": \"{{roomId}}\",\n  \"studentId\": \"{{secondStudentId}}\",\n  \"date\": \"{{bookingDate}}\",\n  \"timeSlot\": \"09:00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"Erreur JSON\", () => pm.expect(pm.response.json()).to.include({ error: true }));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "27 - Refuser un déplacement sur créneau occupé (PUT 409)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/reservations/{{reservationId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roomId\": \"{{roomId}}\",\n  \"studentId\": \"{{studentId}}\",\n  \"date\": \"{{bookingDate}}\",\n  \"timeSlot\": \"11:00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"Erreur JSON\", () => pm.expect(pm.response.json()).to.include({ error: true }));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "28 - Refuser une réservation sur salle inexistante (404)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/reservations",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roomId\": \"{{missingObjectId}}\",\n  \"studentId\": \"{{studentId}}\",\n  \"date\": \"{{bookingDate}}\",\n  \"timeSlot\": \"14:00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Erreur JSON\", () => pm.expect(pm.response.json()).to.include({ error: true }));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "29 - Refuser la suppression d’une salle réservée",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/rooms/{{roomId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"Erreur JSON\", () => pm.expect(pm.response.json()).to.include({ error: true }));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "30 - Refuser la suppression d’un étudiant avec réservation",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/students/{{studentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"Erreur JSON\", () => pm.expect(pm.response.json()).to.include({ error: true }));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "31 - Refuser un PUT incomplet",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/reservations/{{reservationId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roomId\": \"{{roomId}}\",\n  \"studentId\": \"{{studentId}}\",\n  \"date\": \"{{bookingDate}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Erreur JSON\", () => pm.expect(pm.response.json()).to.include({ error: true }));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "32 - Vérifier que le refus n’a rien modifié",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/reservations/{{reservationId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test(\"Identifiant _id conservé\", () => pm.expect(json._id).to.eql(pm.collectionVariables.get(\"reservationId\")));",
+              "pm.test(\"Créneau attendu\", () => pm.expect(json.timeSlot).to.eql(\"09:00\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "33 - Lister les réservations",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/reservations"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test(\"Array\", () => pm.expect(json).to.be.an(\"array\"));",
+              "pm.test(\"Réservations présentes\", () => {",
+              "  pm.expect(json.some(r => r._id === pm.collectionVariables.get(\"reservationId\"))).to.eql(true);",
+              "  pm.expect(json.some(r => r._id === pm.collectionVariables.get(\"secondReservationId\"))).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "34 - Vérifier le créneau occupé",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/rooms/{{roomId}}/availability?date={{bookingDate}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Créneau occupé\", () => pm.expect(pm.response.json()[0].available).to.eql(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "35 - Annuler la première réservation",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/reservations/{{reservationId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+              "pm.test(\"Réponse vide\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "36 - Annuler la seconde réservation",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/reservations/{{secondReservationId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+              "pm.test(\"Réponse vide\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "37 - Vérifier les créneaux libérés",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/rooms/{{roomId}}/availability?date={{bookingDate}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test(\"Créneau 09:00 libre\", () => pm.expect(json.find(s => s.timeSlot === \"09:00\").available).to.eql(true));",
+              "pm.test(\"Créneau 11:00 libre\", () => pm.expect(json.find(s => s.timeSlot === \"11:00\").available).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "38 - Réservation annulée absente",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/reservations/{{reservationId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Erreur JSON\", () => pm.expect(pm.response.json()).to.include({ error: true }));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "39 - Réservation absente (ObjectId valide 404)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/reservations/{{missingObjectId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Erreur JSON\", () => pm.expect(pm.response.json()).to.include({ error: true }));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "40 - Supprimer la salle libérée",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/rooms/{{roomId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+              "pm.test(\"Réponse vide\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "41 - Salle supprimée absente",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/rooms/{{roomId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Erreur JSON\", () => pm.expect(pm.response.json()).to.include({ error: true }));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "42 - Supprimer le premier étudiant libéré",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/students/{{studentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+              "pm.test(\"Réponse vide\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "43 - Supprimer le second étudiant libéré",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/students/{{secondStudentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+              "pm.test(\"Réponse vide\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "44 - Étudiant supprimé absent",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/students/{{studentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Erreur JSON\", () => pm.expect(pm.response.json()).to.include({ error: true }));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "45 - Refuser un identifiant numérique invalide (999999)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/rooms/999999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Erreur JSON\", () => pm.expect(pm.response.json()).to.include({ error: true }));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -3,7 +3,9 @@ node_modules
 coverage
 .env
 .env.*
+*-credentials.env
 !.env.example
 *.log
 
 rapports
+GEMINI.md
