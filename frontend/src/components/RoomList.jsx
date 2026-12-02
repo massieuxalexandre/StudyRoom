@@ -12,7 +12,7 @@ const ROOM_COLUMNS = [
     key: 'capacity',
     header: 'Capacité',
     render: (room) => (
-      <span className="badge badge--violet">
+      <span className="badge badge--accent">
         {room.capacity} {room.capacity > 1 ? 'places' : 'place'}
       </span>
     )
@@ -40,7 +40,7 @@ function RoomList ({ rooms, viewMode, onEdit, onDelete, disabled = false }) {
         <>
           <div className="entity-card-header">
             <h3 className="entity-card-title">{room.name}</h3>
-            <span className="badge badge--violet">
+            <span className="badge badge--accent">
               {room.capacity} {room.capacity > 1 ? 'places' : 'place'}
             </span>
           </div>

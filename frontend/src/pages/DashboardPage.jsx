@@ -3,13 +3,11 @@ import { Link } from 'react-router-dom'
 import AlertBanner from '../components/AlertBanner.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import PageHeader from '../components/PageHeader.jsx'
-import { useApiStatus } from '../hooks/useApiStatus.js'
 import { useReservations } from '../hooks/useReservations.js'
 import { useRooms } from '../hooks/useRooms.js'
 import { useStudents } from '../hooks/useStudents.js'
 
 function DashboardPage () {
-  const { online, loading: apiLoading, message: apiMessage } = useApiStatus()
   const { rooms, loading: roomsLoading, error: roomsError } = useRooms()
   const { students, loading: studentsLoading, error: studentsError } = useStudents()
   const { reservations, loading: reservationsLoading, error: reservationsError } = useReservations()
@@ -31,11 +29,6 @@ function DashboardPage () {
 
   const combinedError = roomsError || studentsError || reservationsError
 
-  let apiLabel = 'Vérification...'
-  if (!apiLoading) {
-    apiLabel = online ? 'Connectée' : 'Hors ligne'
-  }
-
   return (
     <div className="page-stack">
       <PageHeader
@@ -48,12 +41,6 @@ function DashboardPage () {
       <section aria-labelledby="stats-heading">
         <h2 id="stats-heading" className="section-title">Indicateurs clés</h2>
         <div className="stats-grid">
-          <div className="stat-card">
-            <span className="stat-label">Statut API</span>
-            <p className="stat-value stat-value--sm">{apiLabel}</p>
-            <p className="stat-meta">{apiMessage}</p>
-          </div>
-
           <div className="stat-card">
             <span className="stat-label">Salles d'étude</span>
             <p className="stat-value">{roomsLoading ? '...' : rooms.length}</p>
@@ -144,7 +131,7 @@ function DashboardPage () {
                       </td>
                       <td>{reservation.date}</td>
                       <td>
-                        <span className="badge badge--violet">{reservation.timeSlot}</span>
+                        <span className="badge badge--accent">{reservation.timeSlot}</span>
                       </td>
                     </tr>
                   ))}

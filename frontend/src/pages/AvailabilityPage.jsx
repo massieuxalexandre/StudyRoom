@@ -110,7 +110,7 @@ function AvailabilityPage () {
             </h2>
           </div>
           {slots.length > 0 ? (
-            <span className="badge badge--violet">
+            <span className="badge badge--accent">
               {availableCount} disponible{availableCount > 1 ? 's' : ''} / {slots.length}
             </span>
           ) : null}

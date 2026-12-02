@@ -22,7 +22,7 @@ const RESERVATION_COLUMNS = [
     key: 'timeSlot',
     header: 'Créneau',
     render: (reservation) => (
-      <span className="badge badge--violet">{reservation.timeSlot}</span>
+      <span className="badge badge--accent">{reservation.timeSlot}</span>
     )
   }
 ]
@@ -44,7 +44,7 @@ function ReservationList ({ reservations, viewMode, onEdit, onDelete, disabled =
         <>
           <div className="entity-card-header">
             <h3 className="entity-card-title">{reservation.roomName}</h3>
-            <span className="badge badge--violet">{reservation.timeSlot}</span>
+            <span className="badge badge--accent">{reservation.timeSlot}</span>
           </div>
           <p className="entity-card-subtitle">
             Étudiant : {reservation.studentName}
