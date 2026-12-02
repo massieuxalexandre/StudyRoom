@@ -1,0 +1,149 @@
+import { useMemo, useState } from 'react'
+import AlertBanner from '../components/AlertBanner.jsx'
+import EmptyState from '../components/EmptyState.jsx'
+import PageHeader from '../components/PageHeader.jsx'
+import { useAvailability } from '../hooks/useAvailability.js'
+import { useRooms } from '../hooks/useRooms.js'
+import { getTodayDateString } from '../utils/apiClient.js'
+
+function AvailabilityPage () {
+  const { rooms, loading: roomsLoading, error: roomsError, reload: reloadRooms } = useRooms()
+  const [selectedRoomId, setSelectedRoomId] = useState('')
+  const [selectedDate, setSelectedDate] = useState(getTodayDateString)
+
+  const activeRoomId = selectedRoomId || rooms[0]?._id || ''
+  const activeRoom = useMemo(
+    () => rooms.find((room) => room._id === activeRoomId) || null,
+    [rooms, activeRoomId]
+  )
+
+  const {
+    slots,
+    loading: slotsLoading,
+    error: slotsError,
+    reload: reloadSlots
+  } = useAvailability(activeRoomId, selectedDate)
+
+  const availableCount = useMemo(
+    () => slots.filter((slot) => slot.available).length,
+    [slots]
+  )
+
+  const combinedError = roomsError || slotsError
+
+  function handleRetry () {
+    if (roomsError) {
+      reloadRooms()
+    } else {
+      reloadSlots()
+    }
+  }
+
+  return (
+    <div className="page-stack">
+      <PageHeader
+        title="Disponibilités des salles"
+        subtitle="Sélectionnez une salle et une date pour consulter les créneaux horaires libres."
+      />
+
+      <div className="filter-panel">
+        <div className="filter-grid">
+          <div className="form-field">
+            <label htmlFor="availability-room" className="form-label">
+              Salle d'étude
+            </label>
+            <select
+              id="availability-room"
+              className="form-control"
+              value={activeRoomId}
+              disabled={roomsLoading || rooms.length === 0}
+              onChange={(event) => setSelectedRoomId(event.target.value)}
+            >
+              {rooms.length === 0 ? (
+                <option value="">Aucune salle disponible</option>
+              ) : (
+                rooms.map((room) => (
+                  <option key={room._id} value={room._id}>
+                    {room.name} ({room.capacity} places)
+                  </option>
+                ))
+              )}
+            </select>
+          </div>
+
+          <div className="form-field">
+            <label htmlFor="availability-date" className="form-label">
+              Date
+            </label>
+            <input
+              id="availability-date"
+              type="date"
+              className="form-control"
+              value={selectedDate}
+              onChange={(event) => setSelectedDate(event.target.value)}
+            />
+          </div>
+        </div>
+      </div>
+
+      {combinedError ? <AlertBanner message={combinedError} onRetry={handleRetry} /> : null}
+
+      <section aria-labelledby="availability-results-heading" className="surface-panel">
+        <div className="panel-header">
+          <div>
+            <h2 id="availability-results-heading" className="panel-title">
+              {activeRoom ? `${activeRoom.name} : créneaux du ${selectedDate}` : 'Créneaux horaires'}
+            </h2>
+          </div>
+          {slots.length > 0 ? (
+            <span className="badge badge--violet">
+              {availableCount} disponible{availableCount > 1 ? 's' : ''} / {slots.length}
+            </span>
+          ) : null}
+        </div>
+
+        <div className="panel-body">
+          {roomsLoading || slotsLoading ? (
+            <p className="loading-text">Chargement des disponibilités...</p>
+          ) : !activeRoomId ? (
+            <EmptyState
+              title="Aucune salle sélectionnée"
+              description="Ajoutez ou sélectionnez une salle pour afficher ses disponibilités."
+            />
+          ) : slots.length === 0 ? (
+            <EmptyState
+              title="Aucun créneau affiché"
+              description="Vérifiez la date sélectionnée ou réessayez."
+            />
+          ) : (
+            <ul className="slots-grid">
+              {slots.map((slot) => (
+                <li
+                  key={slot.timeSlot}
+                  className={
+                    slot.available
+                      ? 'slot-card slot-card--available'
+                      : 'slot-card slot-card--reserved'
+                  }
+                >
+                  <span className="slot-time">{slot.timeSlot}</span>
+                  <span
+                    className={
+                      slot.available
+                        ? 'badge badge--success'
+                        : 'badge badge--neutral'
+                    }
+                  >
+                    {slot.available ? 'Disponible' : 'Réservé'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+    </div>
+  )
+}
+
+export default AvailabilityPage
