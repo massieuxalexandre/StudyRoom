@@ -1,25 +1,25 @@
 # StudyRoom
 
-Application web MERN (**MongoDB Atlas**, **Express**, **React**, **Node.js**) de réservation de salles d'étude.
+MERN web application (**MongoDB Atlas**, **Express**, **React**, **Node.js**) for booking study rooms.
 
-- **Mode `Student`** : connexion sans mot de passe avec vérification `@edu.devinci.fr`, consultation des salles et disponibilités (`09:00` à `16:00`), création de réservations solo ou de groupe avec code d'invitation généré automatiquement, et adhésion à un créneau via un code.
-- **Mode `Admin`** : gestion CRUD complète des salles, des étudiants et des réservations.
+- **Student view**: passwordless sign-in with `@edu.devinci.fr` email validation, browsing rooms and slot availability (`09:00` to `16:00`), creating solo or group bookings with an auto-generated invite code, and joining an existing group slot using a code.
+- **Admin view**: full CRUD management for rooms, students, and reservations.
 
-## Structure du projet
+## Project Structure
 
-- `backend/` : API REST Express + Mongoose (`MongoDB Atlas`), validation et suite de tests Vitest / Supertest (`mongodb-memory-server`).
-- `frontend/` : interface React + Vite (en anglais), proxy `/api` vers `http://localhost:3000`.
-- `postman/` : collections Postman pour tester l'API.
-- `.github/workflows/ci.yml` : pipeline CI GitHub Actions (`backend` et `frontend`).
+- `backend/`: Express + Mongoose REST API (`MongoDB Atlas`), validation, and Vitest / Supertest test suite (`mongodb-memory-server`).
+- `frontend/`: React + Vite web app with `/api` proxy to `http://localhost:3000`.
+- `postman/`: Postman collections for API testing.
+- `.github/workflows/ci.yml`: GitHub Actions CI pipeline (`backend` and `frontend`).
 
-## Prérequis
+## Prerequisites
 
 - **Node.js** `>= 22.14`
-- Une base **MongoDB** (MongoDB Atlas ou instance locale)
+- A **MongoDB** database (MongoDB Atlas or a local instance)
 
-## Installation et lancement local
+## Setup and Local Run
 
-### 1. Configurer et démarrer le backend (Terminal 1)
+### 1. Configure and start the backend (Terminal 1)
 
 ```sh
 cd backend
@@ -27,22 +27,22 @@ npm ci
 cp .env.example .env
 ```
 
-Renseigner `backend/.env` avec votre URI MongoDB et le port `3000` (ce fichier est ignoré par Git) :
+Fill in `backend/.env` with your MongoDB URI and port `3000` (ignored by Git):
 
 ```env
 MONGO_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/studyroom?retryWrites=true&w=majority
 PORT=3000
 ```
 
-Lancer l'API :
+Start the API:
 
 ```sh
 npm start
 ```
 
-Logs attendus : `Connected to MongoDB: studyroom` puis `API running at http://localhost:3000`.
+Expected output: `Connected to MongoDB: studyroom` then `API running at http://localhost:3000`.
 
-### 2. Démarrer le frontend (Terminal 2)
+### 2. Start the frontend (Terminal 2)
 
 ```sh
 cd frontend
@@ -50,16 +50,16 @@ npm ci
 npm run dev
 ```
 
-Ouvrir **`http://localhost:5173/`** dans le navigateur (les appels `/api/*` sont automatiquement redirigés vers le backend via `frontend/vite.config.js`).
+Open **`http://localhost:5173/`** in your browser (`/api/*` requests are proxied to the backend via `frontend/vite.config.js`).
 
-## Tester l'application
+## How to Test the App
 
-- **Parcours Étudiant** : se connecter avec un nom et une adresse finissant par `@edu.devinci.fr`, consulter `Rooms` et `Availability`, créer une réservation dans `Reservations` (avec option `Reserve for a group` pour obtenir un code) ou cliquer sur `Join with a code` pour rejoindre un créneau avec un code existant.
-- **Parcours Admin** : utiliser le sélecteur `View: Student | Admin` en haut à droite pour ajouter, modifier ou supprimer des salles (`Rooms`), des étudiants (`Students`) et des réservations (`Reservations`).
+- **Student flow**: sign in with a full name and an `@edu.devinci.fr` email, browse `Rooms` and `Availability`, create a booking in `Reservations` (enable `Reserve for a group` to generate an invite code), or click `Join with a code` to join an existing group slot.
+- **Admin flow**: use the top-right `View: Student | Admin` switch to create, edit, or delete rooms (`Rooms`), students (`Students`), and reservations (`Reservations`).
 
-## Tests automatisés et qualité
+## Automated Tests and Linting
 
-Les tests backend utilisent `mongodb-memory-server` en mémoire et fonctionnent sans configuration MongoDB ni `.env`.
+Backend tests run in memory with `mongodb-memory-server` and work without MongoDB credentials or a `.env` file.
 
 ```sh
 # Backend
