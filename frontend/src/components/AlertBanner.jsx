@@ -13,7 +13,7 @@ function AlertBanner ({ message, variant = 'error', onRetry = null, onDismiss = 
         <div className="alert-banner-actions">
           {onRetry ? (
             <button type="button" className="btn btn-secondary btn-sm" onClick={onRetry}>
-              Réessayer
+              Retry
             </button>
           ) : null}
           {onDismiss ? (
@@ -21,9 +21,9 @@ function AlertBanner ({ message, variant = 'error', onRetry = null, onDismiss = 
               type="button"
               className="btn btn-secondary btn-sm"
               onClick={onDismiss}
-              aria-label="Fermer le message"
+              aria-label="Close message"
             >
-              Fermer
+              Dismiss
             </button>
           ) : null}
         </div>

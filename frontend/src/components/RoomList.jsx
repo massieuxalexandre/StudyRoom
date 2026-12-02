@@ -5,18 +5,18 @@ import ResourceList from './ResourceList.jsx'
 const BASE_ROOM_COLUMNS = [
   {
     key: 'name',
-    header: 'Nom',
+    header: 'Name',
     cellClassName: 'cell-strong',
     render: (room) => room.name
   },
   {
     key: 'capacity',
-    header: 'Capacité',
-    render: (room) => `${room.capacity} ${room.capacity > 1 ? 'places' : 'place'}`
+    header: 'Capacity',
+    render: (room) => `${room.capacity} ${room.capacity > 1 ? 'seats' : 'seat'}`
   },
   {
     key: 'id',
-    header: 'Identifiant',
+    header: 'ID',
     cellClassName: 'cell-mono',
     render: (room) => room._id
   }
@@ -36,16 +36,16 @@ function RoomList ({
       ...BASE_ROOM_COLUMNS,
       {
         key: 'availability',
-        header: 'Disponibilités',
+        header: 'Availability',
         cellClassName: 'table-actions-cell',
         render: (room) => (
           <button
             type="button"
             className="btn btn-secondary btn-sm"
             onClick={() => onViewAvailability(room)}
-            aria-label={`Voir les disponibilités de la salle ${room.name}`}
+            aria-label={`View availability for room ${room.name}`}
           >
-            Voir les disponibilités
+            View availability
           </button>
         )
       }
@@ -55,11 +55,11 @@ function RoomList ({
   return (
     <ResourceList
       items={rooms}
-      caption="Liste des salles d'étude"
+      caption="List of study rooms"
       columns={columns}
       onEdit={onEdit}
       onDelete={onDelete}
-      getItemLabel={(room) => `la salle ${room.name}`}
+      getItemLabel={(room) => `room ${room.name}`}
       disabled={disabled}
       readOnly={readOnly}
     />

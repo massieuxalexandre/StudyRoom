@@ -5,8 +5,8 @@ function ConfirmDialog ({
   isOpen,
   title,
   message,
-  confirmLabel = 'Supprimer',
-  cancelLabel = 'Annuler',
+  confirmLabel = 'Delete',
+  cancelLabel = 'Cancel',
   loading = false,
   onConfirm,
   onCancel
@@ -71,7 +71,7 @@ function ConfirmDialog ({
             onClick={onConfirm}
             disabled={loading}
           >
-            {loading ? 'Suppression...' : confirmLabel}
+            {loading ? 'Deleting...' : confirmLabel}
           </button>
         </div>
       </div>

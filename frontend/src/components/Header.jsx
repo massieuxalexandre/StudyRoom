@@ -2,18 +2,18 @@ import { Link, NavLink } from 'react-router-dom'
 import { useRole } from '../context/RoleContext.jsx'
 
 const ADMIN_NAV_ITEMS = [
-  { to: '/', label: 'Accueil', end: true },
-  { to: '/rooms', label: 'Salles', end: false },
-  { to: '/students', label: 'Étudiants', end: false },
-  { to: '/reservations', label: 'Réservations', end: false },
-  { to: '/availability', label: 'Disponibilités', end: false }
+  { to: '/', label: 'Home', end: true },
+  { to: '/rooms', label: 'Rooms', end: false },
+  { to: '/students', label: 'Students', end: false },
+  { to: '/reservations', label: 'Reservations', end: false },
+  { to: '/availability', label: 'Availability', end: false }
 ]
 
 const STUDENT_NAV_ITEMS = [
-  { to: '/', label: 'Accueil', end: true },
-  { to: '/rooms', label: 'Salles', end: false },
-  { to: '/reservations', label: 'Réservations', end: false },
-  { to: '/availability', label: 'Disponibilités', end: false }
+  { to: '/', label: 'Home', end: true },
+  { to: '/rooms', label: 'Rooms', end: false },
+  { to: '/reservations', label: 'Reservations', end: false },
+  { to: '/availability', label: 'Availability', end: false }
 ]
 
 function Header () {
@@ -29,7 +29,7 @@ function Header () {
             <span className="brand-title">StudyRoom</span>
           </Link>
 
-          <nav className="main-nav" aria-label="Navigation principale">
+          <nav className="main-nav" aria-label="Main navigation">
             <ul className="nav-list">
               {navItems.map((item) => (
                 <li key={item.to} className="nav-item">
@@ -61,23 +61,23 @@ function Header () {
                 type="button"
                 className="btn btn-secondary btn-xs"
                 onClick={logoutStudent}
-                aria-label={`Changer de compte étudiant (${currentStudent.email})`}
+                aria-label={`Switch student account (${currentStudent.email})`}
               >
-                Changer
+                Switch
               </button>
             </div>
           ) : null}
 
           <div className="role-switcher">
-            <span className="role-switcher-label">Vue :</span>
-            <div className="view-toggle" role="group" aria-label="Sélecteur de vue">
+            <span className="role-switcher-label">View:</span>
+            <div className="view-toggle" role="group" aria-label="View selector">
               <button
                 type="button"
                 className={mode === 'student' ? 'view-toggle-btn view-toggle-btn--active' : 'view-toggle-btn'}
                 aria-pressed={mode === 'student'}
                 onClick={() => setMode('student')}
               >
-                Étudiant
+                Student
               </button>
               <button
                 type="button"

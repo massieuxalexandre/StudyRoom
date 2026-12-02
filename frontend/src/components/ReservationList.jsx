@@ -7,7 +7,7 @@ function renderReservationMode (reservation) {
     return <GroupCodeBadge groupCode={reservation.groupCode} />
   }
   if (reservation.isGroup) {
-    return 'Groupe'
+    return 'Group'
   }
   return 'Solo'
 }
@@ -15,13 +15,13 @@ function renderReservationMode (reservation) {
 const RESERVATION_COLUMNS = [
   {
     key: 'room',
-    header: 'Salle',
+    header: 'Room',
     cellClassName: 'cell-strong',
     render: (reservation) => reservation.roomName
   },
   {
     key: 'student',
-    header: 'Étudiant',
+    header: 'Student',
     render: (reservation) => reservation.studentName
   },
   {
@@ -31,7 +31,7 @@ const RESERVATION_COLUMNS = [
   },
   {
     key: 'timeSlot',
-    header: 'Créneau',
+    header: 'Time slot',
     render: (reservation) => reservation.timeSlot
   },
   {
@@ -45,12 +45,12 @@ function ReservationList ({ reservations, onEdit, onDelete, disabled = false }) 
   return (
     <ResourceList
       items={reservations}
-      caption="Liste des réservations"
+      caption="List of reservations"
       columns={RESERVATION_COLUMNS}
       onEdit={onEdit}
       onDelete={onDelete}
       getItemLabel={(reservation) => (
-        `la réservation de ${reservation.roomName} le ${reservation.date} à ${reservation.timeSlot}`
+        `reservation for ${reservation.roomName} on ${reservation.date} at ${reservation.timeSlot}`
       )}
       disabled={disabled}
     />

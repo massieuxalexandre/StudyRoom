@@ -5,17 +5,17 @@ function NotFoundPage () {
   return (
     <div className="page-stack">
       <PageHeader
-        title="Page introuvable"
-        subtitle="L'adresse demandée ne correspond à aucune vue de l'application StudyRoom."
+        title="Page not found"
+        subtitle="The requested URL does not match any view in the StudyRoom application."
       />
 
       <section className="surface-panel">
         <div className="panel-body">
           <p className="not-found-text">
-            Erreur 404 : vous pouvez revenir à l'accueil pour reprendre la navigation.
+            Error 404: you can return to Home to continue navigating.
           </p>
           <Link to="/" className="btn btn-primary">
-            Retour à l'accueil
+            Back to Home
           </Link>
         </div>
       </section>

@@ -93,10 +93,10 @@ function RoomsPage () {
     try {
       if (editingRoom) {
         await updateRoom(editingRoom._id, payload)
-        setStatusMessage(`La salle « ${payload.name} » a été modifiée.`)
+        setStatusMessage(`Room "${payload.name}" has been updated.`)
       } else {
         await createRoom(payload)
-        setStatusMessage(`La salle « ${payload.name} » a été ajoutée.`)
+        setStatusMessage(`Room "${payload.name}" has been added.`)
       }
       handleCloseForm()
     } catch (err) {
@@ -116,7 +116,7 @@ function RoomsPage () {
         handleCloseForm()
       }
       setDeletingRoom(null)
-      setStatusMessage(`La salle « ${targetRoom.name} » a été supprimée.`)
+      setStatusMessage(`Room "${targetRoom.name}" has been deleted.`)
     } catch (err) {
       setDeletingRoom(null)
       setActionError(formatApiErrorMessage(err))
@@ -127,11 +127,11 @@ function RoomsPage () {
   return (
     <div className="page-stack">
       <PageHeader
-        title="Salles d'étude"
+        title="Study rooms"
         subtitle={
           isReadOnly
-            ? 'Consultez les salles d\'étude et vérifiez leurs créneaux disponibles.'
-            : 'Consultez, ajoutez et gérez les salles disponibles pour les séances de travail.'
+            ? 'Browse study rooms and check their available time slots.'
+            : 'Browse, add, and manage rooms available for study sessions.'
         }
         actions={
           isReadOnly
@@ -142,7 +142,7 @@ function RoomsPage () {
                   className="btn btn-primary"
                   onClick={handleOpenCreate}
                 >
-                  + Ajouter une salle
+                  + Add room
                 </button>
               )
         }
@@ -179,13 +179,13 @@ function RoomsPage () {
         <div className="filter-grid">
           <div className="form-field">
             <label htmlFor="room-search" className="form-label">
-              Rechercher une salle
+              Search rooms
             </label>
             <input
               id="room-search"
               type="search"
               className="form-control"
-              placeholder="Nom de salle..."
+              placeholder="Room name..."
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
             />
@@ -193,7 +193,7 @@ function RoomsPage () {
 
           <div className="form-field">
             <label htmlFor="room-min-capacity" className="form-label">
-              Capacité minimale
+              Minimum capacity
             </label>
             <input
               id="room-min-capacity"
@@ -201,7 +201,7 @@ function RoomsPage () {
               min="1"
               max="1000"
               className="form-control"
-              placeholder="Ex. 6"
+              placeholder="e.g. 6"
               value={minCapacity}
               onChange={(event) => setMinCapacity(event.target.value)}
             />
@@ -214,7 +214,7 @@ function RoomsPage () {
                 className="btn btn-secondary"
                 onClick={handleReset}
               >
-                Réinitialiser
+                Reset
               </button>
             </div>
           ) : null}
@@ -232,20 +232,20 @@ function RoomsPage () {
       <section aria-labelledby="rooms-results-heading" className="surface-panel">
         <div className="panel-header">
           <h2 id="rooms-results-heading" className="panel-title">
-            Résultats ({filteredRooms.length})
+            Results ({filteredRooms.length})
           </h2>
         </div>
 
         <div className="panel-body">
           {loading ? (
-            <p className="loading-text">Chargement des salles...</p>
+            <p className="loading-text">Loading rooms...</p>
           ) : filteredRooms.length === 0 ? (
             <EmptyState
-              title="Aucune salle trouvée"
+              title="No rooms found"
               description={
                 hasFilters
-                  ? 'Essayez de modifier vos critères de recherche.'
-                  : 'Aucune salle n\'est actuellement enregistrée.'
+                  ? 'Try adjusting your search criteria.'
+                  : 'No rooms are currently registered.'
               }
             />
           ) : (
@@ -264,10 +264,10 @@ function RoomsPage () {
       {!isReadOnly ? (
         <ConfirmDialog
           isOpen={Boolean(deletingRoom)}
-          title="Supprimer cette salle ?"
+          title="Delete this room?"
           message={
             deletingRoom
-              ? `Voulez-vous vraiment supprimer la salle « ${deletingRoom.name} » (${deletingRoom.capacity} places) ? Cette action est irréversible.`
+              ? `Are you sure you want to delete room "${deletingRoom.name}" (${deletingRoom.capacity} ${deletingRoom.capacity > 1 ? 'seats' : 'seat'})? This action cannot be undone.`
               : ''
           }
           loading={mutating}

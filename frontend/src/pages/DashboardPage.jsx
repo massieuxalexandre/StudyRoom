@@ -48,42 +48,42 @@ function DashboardPage () {
   return (
     <div className="page-stack">
       <PageHeader
-        title="Accueil"
+        title="Home"
         subtitle={
           isStudentMode
-            ? `Bienvenue ${currentStudent?.name || ''} : consultez les salles d'étude et suivez vos réservations.`
-            : 'Vue d\'ensemble de la gestion des salles, étudiants et réservations.'
+            ? `Welcome ${currentStudent?.name || ''}: browse study rooms and track your reservations.`
+            : 'Overview of study rooms, students, and reservations.'
         }
       />
 
       {combinedError ? <AlertBanner message={combinedError} /> : null}
 
       <section aria-labelledby="stats-heading">
-        <h2 id="stats-heading" className="section-title">Indicateurs clés</h2>
+        <h2 id="stats-heading" className="section-title">Key metrics</h2>
         <div className={isStudentMode ? 'stats-grid stats-grid--2' : 'stats-grid'}>
           <div className="stat-card">
-            <span className="stat-label">Salles d'étude</span>
+            <span className="stat-label">Study rooms</span>
             <p className="stat-value">{roomsLoading ? '...' : rooms.length}</p>
-            <Link to="/rooms" className="stat-link">Consulter les salles</Link>
+            <Link to="/rooms" className="stat-link">View rooms</Link>
           </div>
 
           {!isStudentMode ? (
             <div className="stat-card">
-              <span className="stat-label">Étudiants</span>
+              <span className="stat-label">Students</span>
               <p className="stat-value">{studentsLoading ? '...' : students.length}</p>
-              <Link to="/students" className="stat-link">Consulter les étudiants</Link>
+              <Link to="/students" className="stat-link">View students</Link>
             </div>
           ) : null}
 
           <div className="stat-card">
             <span className="stat-label">
-              {isStudentMode ? 'Mes réservations' : 'Réservations'}
+              {isStudentMode ? 'My reservations' : 'Reservations'}
             </span>
             <p className="stat-value">
               {reservationsLoading ? '...' : visibleReservations.length}
             </p>
             <Link to="/reservations" className="stat-link">
-              {isStudentMode ? 'Gérer mes réservations' : 'Consulter les réservations'}
+              {isStudentMode ? 'Manage reservations' : 'View reservations'}
             </Link>
           </div>
         </div>
@@ -91,31 +91,31 @@ function DashboardPage () {
 
       <section aria-labelledby="recent-heading" className="surface-panel">
         <div className="panel-header">
-          <h2 id="recent-heading" className="panel-title">Dernières réservations</h2>
-          <Link to="/reservations" className="text-link">Tout voir</Link>
+          <h2 id="recent-heading" className="panel-title">Recent reservations</h2>
+          <Link to="/reservations" className="text-link">View all</Link>
         </div>
         <div className="panel-body">
           {reservationsLoading ? (
-            <p className="loading-text">Chargement des réservations...</p>
+            <p className="loading-text">Loading reservations...</p>
           ) : recentReservations.length === 0 ? (
             <EmptyState
-              title="Aucune réservation enregistrée"
+              title="No reservations yet"
               description={
                 isStudentMode
-                  ? 'Vos prochaines réservations apparaîtront ici dès leur création.'
-                  : 'Les réservations apparaîtront ici dès leur création.'
+                  ? 'Your upcoming reservations will appear here once created.'
+                  : 'Reservations will appear here once created.'
               }
             />
           ) : (
             <div className="table-wrap">
               <table className="data-table">
-                <caption className="visually-hidden">Aperçu des dernières réservations</caption>
+                <caption className="visually-hidden">Overview of recent reservations</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Salle</th>
-                    <th scope="col">Étudiant</th>
+                    <th scope="col">Room</th>
+                    <th scope="col">Student</th>
                     <th scope="col">Date</th>
-                    <th scope="col">Créneau</th>
+                    <th scope="col">Time slot</th>
                     <th scope="col">Mode / Code</th>
                   </tr>
                 </thead>
@@ -134,7 +134,7 @@ function DashboardPage () {
                         {reservation.isGroup && reservation.groupCode ? (
                           <GroupCodeBadge groupCode={reservation.groupCode} />
                         ) : reservation.isGroup ? (
-                          'Groupe'
+                          'Group'
                         ) : (
                           'Solo'
                         )}

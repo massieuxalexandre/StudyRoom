@@ -4,7 +4,7 @@ import ResourceList from './ResourceList.jsx'
 const STUDENT_COLUMNS = [
   {
     key: 'name',
-    header: 'Nom',
+    header: 'Name',
     cellClassName: 'cell-strong',
     render: (student) => student.name
   },
@@ -15,7 +15,7 @@ const STUDENT_COLUMNS = [
   },
   {
     key: 'id',
-    header: 'Identifiant',
+    header: 'ID',
     cellClassName: 'cell-mono',
     render: (student) => student._id
   }
@@ -25,11 +25,11 @@ function StudentList ({ students, onEdit, onDelete, disabled = false }) {
   return (
     <ResourceList
       items={students}
-      caption="Liste des étudiants"
+      caption="List of students"
       columns={STUDENT_COLUMNS}
       onEdit={onEdit}
       onDelete={onDelete}
-      getItemLabel={(student) => `l'étudiant ${student.name}`}
+      getItemLabel={(student) => `student ${student.name}`}
       disabled={disabled}
     />
   )

@@ -67,7 +67,7 @@ function ReservationForm ({
     <section className="surface-panel form-panel" aria-labelledby={headingId}>
       <div className="panel-header">
         <h2 id={headingId} className="panel-title">
-          {isEditing ? 'Modifier la réservation' : 'Nouvelle réservation'}
+          {isEditing ? 'Edit reservation' : 'New reservation'}
         </h2>
       </div>
 
@@ -81,7 +81,7 @@ function ReservationForm ({
         <div className="form-grid">
           <div className="form-field">
             <label htmlFor={roomIdInputId} className="form-label">
-              Salle d'étude <span className="required-mark" aria-hidden="true">*</span>
+              Study room <span className="required-mark" aria-hidden="true">*</span>
             </label>
             <select
               ref={registerRef('roomId')}
@@ -96,15 +96,15 @@ function ReservationForm ({
               aria-invalid={errors.roomId ? 'true' : undefined}
               aria-describedby={errors.roomId ? `${roomIdInputId}-error ${roomIdInputId}-help` : `${roomIdInputId}-help`}
             >
-              <option value="">Sélectionner une salle...</option>
+              <option value="">Select a room...</option>
               {sortedRooms.map((room) => (
                 <option key={room._id} value={room._id}>
-                  {room.name} ({room.capacity} places)
+                  {room.name} ({room.capacity} {room.capacity > 1 ? 'seats' : 'seat'})
                 </option>
               ))}
             </select>
             <span id={`${roomIdInputId}-help`} className="form-hint">
-              Choisissez la salle à réserver.
+              Choose the room to reserve.
             </span>
             {errors.roomId ? (
               <p id={`${roomIdInputId}-error`} className="form-error" role="alert">
@@ -115,7 +115,7 @@ function ReservationForm ({
 
           <div className="form-field">
             <label htmlFor={studentIdInputId} className="form-label">
-              Étudiant <span className="required-mark" aria-hidden="true">*</span>
+              Student <span className="required-mark" aria-hidden="true">*</span>
             </label>
             {lockedStudent ? (
               <>
@@ -129,7 +129,7 @@ function ReservationForm ({
                   aria-describedby={`${studentIdInputId}-help`}
                 />
                 <span id={`${studentIdInputId}-help`} className="form-hint">
-                  Réservation enregistrée pour votre compte étudiant.
+                  Reservation recorded for your student account.
                 </span>
               </>
             ) : (
@@ -147,7 +147,7 @@ function ReservationForm ({
                   aria-invalid={errors.studentId ? 'true' : undefined}
                   aria-describedby={errors.studentId ? `${studentIdInputId}-error ${studentIdInputId}-help` : `${studentIdInputId}-help`}
                 >
-                  <option value="">Sélectionner un étudiant...</option>
+                  <option value="">Select a student...</option>
                   {students.map((student) => (
                     <option key={student._id} value={student._id}>
                       {student.name} ({student.email})
@@ -155,7 +155,7 @@ function ReservationForm ({
                   ))}
                 </select>
                 <span id={`${studentIdInputId}-help`} className="form-hint">
-                  Étudiant responsable de la réservation.
+                  Student responsible for the reservation.
                 </span>
                 {errors.studentId ? (
                   <p id={`${studentIdInputId}-error`} className="form-error" role="alert">
@@ -185,7 +185,7 @@ function ReservationForm ({
               aria-describedby={errors.date ? `${dateInputId}-error ${dateInputId}-help` : `${dateInputId}-help`}
             />
             <span id={`${dateInputId}-help`} className="form-hint">
-              Format attendu : AAAA-MM-JJ.
+              Expected format: YYYY-MM-DD.
             </span>
             {errors.date ? (
               <p id={`${dateInputId}-error`} className="form-error" role="alert">
@@ -196,7 +196,7 @@ function ReservationForm ({
 
           <div className="form-field">
             <label htmlFor={slotInputId} className="form-label">
-              Créneau horaire <span className="required-mark" aria-hidden="true">*</span>
+              Time slot <span className="required-mark" aria-hidden="true">*</span>
             </label>
             <select
               ref={registerRef('timeSlot')}
@@ -211,7 +211,7 @@ function ReservationForm ({
               aria-invalid={errors.timeSlot ? 'true' : undefined}
               aria-describedby={errors.timeSlot ? `${slotInputId}-error ${slotInputId}-help` : `${slotInputId}-help`}
             >
-              <option value="">Sélectionner un créneau...</option>
+              <option value="">Select a time slot...</option>
               {TIME_SLOTS.map((slot) => (
                 <option key={slot} value={slot}>
                   {slot}
@@ -219,7 +219,7 @@ function ReservationForm ({
               ))}
             </select>
             <span id={`${slotInputId}-help`} className="form-hint">
-              Créneau d'une heure parmi les plages disponibles.
+              One-hour time slot from available schedules.
             </span>
             {errors.timeSlot ? (
               <p id={`${slotInputId}-error`} className="form-error" role="alert">
@@ -241,15 +241,15 @@ function ReservationForm ({
                 aria-describedby={`${isGroupInputId}-help`}
               />
               <label htmlFor={isGroupInputId} className="checkbox-label">
-                Réserver pour plusieurs (générer un code d'invitation)
+                Reserve for a group (generate an invite code)
               </label>
             </div>
             <span id={`${isGroupInputId}-help`} className="form-hint">
-              Un code unique sera généré automatiquement. Une autre personne ne pourra réserver ce créneau qu'avec ce code.
+              A unique code will be generated automatically. Other students can only join this slot using this code.
             </span>
             {isEditing && initialData?.isGroup && initialData?.groupCode ? (
               <div className="readonly-code-box">
-                <span className="readonly-code-label">Code d'invitation actuel :</span>
+                <span className="readonly-code-label">Current invite code:</span>
                 <code className="group-code-pill">{initialData.groupCode}</code>
               </div>
             ) : null}
@@ -263,7 +263,7 @@ function ReservationForm ({
             onClick={onCancel}
             disabled={submitting}
           >
-            Annuler
+            Cancel
           </button>
           <button
             type="submit"
@@ -271,10 +271,10 @@ function ReservationForm ({
             disabled={submitting}
           >
             {submitting
-              ? 'Enregistrement...'
+              ? 'Saving...'
               : isEditing
-                ? 'Enregistrer les modifications'
-                : 'Confirmer la réservation'}
+                ? 'Save changes'
+                : 'Confirm reservation'}
           </button>
         </div>
       </form>

@@ -11,7 +11,7 @@ function Layout ({ children = null }) {
   return (
     <div className="app-shell">
       <a href="#main-content" className="skip-link">
-        Aller au contenu principal
+        Skip to main content
       </a>
 
       <Header />
