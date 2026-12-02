@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import AlertBanner from '../components/AlertBanner.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import PageHeader from '../components/PageHeader.jsx'
@@ -7,6 +8,7 @@ import { useRooms } from '../hooks/useRooms.js'
 import { getTodayDateString } from '../utils/apiClient.js'
 
 function AvailabilityPage () {
+  const navigate = useNavigate()
   const { rooms, loading: roomsLoading, error: roomsError, reload: reloadRooms } = useRooms()
   const [selectedRoomId, setSelectedRoomId] = useState('')
   const [selectedDate, setSelectedDate] = useState(getTodayDateString)
@@ -37,6 +39,18 @@ function AvailabilityPage () {
     } else {
       reloadSlots()
     }
+  }
+
+  function handleReserveSlot (timeSlot) {
+    navigate('/reservations', {
+      state: {
+        prefill: {
+          roomId: activeRoomId,
+          date: selectedDate,
+          timeSlot
+        }
+      }
+    })
   }
 
   return (
@@ -126,16 +140,28 @@ function AvailabilityPage () {
                       : 'slot-card slot-card--reserved'
                   }
                 >
-                  <span className="slot-time">{slot.timeSlot}</span>
-                  <span
-                    className={
-                      slot.available
-                        ? 'badge badge--success'
-                        : 'badge badge--neutral'
-                    }
-                  >
-                    {slot.available ? 'Disponible' : 'Réservé'}
-                  </span>
+                  <div className="slot-card-top">
+                    <span className="slot-time">{slot.timeSlot}</span>
+                    <span
+                      className={
+                        slot.available
+                          ? 'badge badge--success'
+                          : 'badge badge--neutral'
+                      }
+                    >
+                      {slot.available ? 'Disponible' : 'Réservé'}
+                    </span>
+                  </div>
+                  {slot.available ? (
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm slot-card-action"
+                      onClick={() => handleReserveSlot(slot.timeSlot)}
+                      aria-label={`Réserver ce créneau (${activeRoom?.name || 'salle'} le ${selectedDate} à ${slot.timeSlot})`}
+                    >
+                      Réserver ce créneau
+                    </button>
+                  ) : null}
                 </li>
               ))}
             </ul>

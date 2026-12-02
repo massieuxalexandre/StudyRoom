@@ -1,14 +1,36 @@
 import { useMemo, useState } from 'react'
 import AlertBanner from '../components/AlertBanner.jsx'
+import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import PageHeader from '../components/PageHeader.jsx'
+import StudentForm from '../components/StudentForm.jsx'
+import StudentList from '../components/StudentList.jsx'
 import ViewToggle from '../components/ViewToggle.jsx'
 import { useStudents } from '../hooks/useStudents.js'
+import { formatApiErrorMessage } from '../utils/formValidation.js'
 
 function StudentsPage () {
-  const { students, loading, error, reload } = useStudents()
+  const {
+    students,
+    loading,
+    mutating,
+    error,
+    reload,
+    createStudent,
+    updateStudent,
+    deleteStudent,
+    clearError
+  } = useStudents()
+
   const [searchTerm, setSearchTerm] = useState('')
   const [viewMode, setViewMode] = useState('card')
+
+  const [formOpen, setFormOpen] = useState(false)
+  const [editingStudent, setEditingStudent] = useState(null)
+  const [formError, setFormError] = useState('')
+  const [deletingStudent, setDeletingStudent] = useState(null)
+  const [actionError, setActionError] = useState('')
+  const [statusMessage, setStatusMessage] = useState('')
 
   const filteredStudents = useMemo(() => {
     const query = searchTerm.trim().toLowerCase()
@@ -22,12 +44,108 @@ function StudentsPage () {
 
   const hasFilters = Boolean(searchTerm.trim())
 
+  function handleOpenCreate () {
+    setEditingStudent(null)
+    setFormError('')
+    setActionError('')
+    setStatusMessage('')
+    clearError()
+    setFormOpen(true)
+  }
+
+  function handleOpenEdit (student) {
+    setEditingStudent(student)
+    setFormError('')
+    setActionError('')
+    setStatusMessage('')
+    clearError()
+    setFormOpen(true)
+  }
+
+  function handleCloseForm () {
+    setFormOpen(false)
+    setEditingStudent(null)
+    setFormError('')
+  }
+
+  async function handleFormSubmit (payload) {
+    setFormError('')
+    try {
+      if (editingStudent) {
+        await updateStudent(editingStudent._id, payload)
+        setStatusMessage(`Le profil de « ${payload.name} » a été modifié.`)
+      } else {
+        await createStudent(payload)
+        setStatusMessage(`L'étudiant « ${payload.name} » a été ajouté.`)
+      }
+      handleCloseForm()
+    } catch (err) {
+      setFormError(formatApiErrorMessage(err))
+      clearError()
+    }
+  }
+
+  async function handleConfirmDelete () {
+    if (!deletingStudent) return
+    const targetStudent = deletingStudent
+    setActionError('')
+    setStatusMessage('')
+    try {
+      await deleteStudent(targetStudent._id)
+      if (editingStudent?._id === targetStudent._id) {
+        handleCloseForm()
+      }
+      setDeletingStudent(null)
+      setStatusMessage(`L'étudiant « ${targetStudent.name} » a été supprimé.`)
+    } catch (err) {
+      setDeletingStudent(null)
+      setActionError(formatApiErrorMessage(err))
+      clearError()
+    }
+  }
+
   return (
     <div className="page-stack">
       <PageHeader
         title="Étudiants"
-        subtitle="Consultez l'annuaire des étudiants autorisés à réserver une salle."
+        subtitle="Consultez et gérez l'annuaire des étudiants autorisés à réserver une salle."
+        actions={(
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={handleOpenCreate}
+          >
+            + Ajouter un étudiant
+          </button>
+        )}
       />
+
+      {statusMessage ? (
+        <AlertBanner
+          variant="success"
+          message={statusMessage}
+          onDismiss={() => setStatusMessage('')}
+        />
+      ) : null}
+
+      {actionError ? (
+        <AlertBanner
+          message={actionError}
+          onDismiss={() => setActionError('')}
+        />
+      ) : null}
+
+      {formOpen ? (
+        <StudentForm
+          key={editingStudent ? editingStudent._id : 'create-student'}
+          initialData={editingStudent}
+          submitting={mutating}
+          submitError={formError || null}
+          onClearError={() => setFormError('')}
+          onSubmit={handleFormSubmit}
+          onCancel={handleCloseForm}
+        />
+      ) : null}
 
       <div className="filter-panel">
         <div className="filter-grid">
@@ -59,7 +177,13 @@ function StudentsPage () {
         </div>
       </div>
 
-      {error ? <AlertBanner message={error} onRetry={reload} /> : null}
+      {error ? (
+        <AlertBanner
+          message={error}
+          onRetry={reload}
+          onDismiss={clearError}
+        />
+      ) : null}
 
       <section aria-labelledby="students-results-heading" className="surface-panel">
         <div className="panel-header">
@@ -81,43 +205,30 @@ function StudentsPage () {
                   : 'Aucun étudiant n\'est actuellement enregistré.'
               }
             />
-          ) : viewMode === 'card' ? (
-            <ul className="card-grid">
-              {filteredStudents.map((student) => (
-                <li key={student._id} className="entity-card">
-                  <div className="entity-card-header">
-                    <h3 className="entity-card-title">{student.name}</h3>
-                  </div>
-                  <p className="entity-card-subtitle">{student.email}</p>
-                  <p className="entity-card-meta">Identifiant : {student._id}</p>
-                </li>
-              ))}
-            </ul>
           ) : (
-            <div className="table-wrap">
-              <table className="data-table">
-                <caption className="visually-hidden">Liste des étudiants</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Nom</th>
-                    <th scope="col">Email</th>
-                    <th scope="col">Identifiant</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredStudents.map((student) => (
-                    <tr key={student._id}>
-                      <td className="cell-strong">{student.name}</td>
-                      <td>{student.email}</td>
-                      <td className="cell-mono">{student._id}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <StudentList
+              students={filteredStudents}
+              viewMode={viewMode}
+              onEdit={handleOpenEdit}
+              onDelete={setDeletingStudent}
+              disabled={mutating}
+            />
           )}
         </div>
       </section>
+
+      <ConfirmDialog
+        isOpen={Boolean(deletingStudent)}
+        title="Supprimer cet étudiant ?"
+        message={
+          deletingStudent
+            ? `Voulez-vous vraiment supprimer le profil de « ${deletingStudent.name} » (${deletingStudent.email}) ? Cette action est irréversible.`
+            : ''
+        }
+        loading={mutating}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeletingStudent(null)}
+      />
     </div>
   )
 }

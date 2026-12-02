@@ -1,15 +1,34 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import AlertBanner from '../components/AlertBanner.jsx'
+import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import PageHeader from '../components/PageHeader.jsx'
+import ReservationForm from '../components/ReservationForm.jsx'
+import ReservationList from '../components/ReservationList.jsx'
 import ViewToggle from '../components/ViewToggle.jsx'
 import { useReservations } from '../hooks/useReservations.js'
 import { useRooms } from '../hooks/useRooms.js'
 import { useStudents } from '../hooks/useStudents.js'
 import { TIME_SLOTS } from '../utils/apiClient.js'
+import { formatApiErrorMessage } from '../utils/formValidation.js'
 
 function ReservationsPage () {
-  const { reservations, loading, error, reload } = useReservations()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const routePrefill = location.state?.prefill || null
+
+  const {
+    reservations,
+    loading,
+    mutating,
+    error,
+    reload,
+    createReservation,
+    updateReservation,
+    deleteReservation,
+    clearError
+  } = useReservations()
   const { rooms } = useRooms()
   const { students } = useStudents()
 
@@ -18,6 +37,23 @@ function ReservationsPage () {
   const [dateFilter, setDateFilter] = useState('')
   const [slotFilter, setSlotFilter] = useState('')
   const [viewMode, setViewMode] = useState('card')
+
+  const [formOpen, setFormOpen] = useState(() => Boolean(routePrefill))
+  const [editingReservation, setEditingReservation] = useState(null)
+  const [prefillValues, setPrefillValues] = useState(() => routePrefill)
+  const [prefillKey, setPrefillKey] = useState(
+    () => (routePrefill ? JSON.stringify(routePrefill) : 'create-reservation')
+  )
+  const [formError, setFormError] = useState('')
+  const [deletingReservation, setDeletingReservation] = useState(null)
+  const [actionError, setActionError] = useState('')
+  const [statusMessage, setStatusMessage] = useState('')
+
+  useEffect(() => {
+    if (routePrefill) {
+      navigate(location.pathname, { replace: true, state: null })
+    }
+  }, [routePrefill, location.pathname, navigate])
 
   const roomById = useMemo(
     () => new Map(rooms.map((room) => [room._id, room.name])),
@@ -63,12 +99,122 @@ function ReservationsPage () {
     setSlotFilter('')
   }
 
+  function handleOpenCreate () {
+    setEditingReservation(null)
+    setPrefillValues(null)
+    setPrefillKey('create-reservation')
+    setFormError('')
+    setActionError('')
+    setStatusMessage('')
+    clearError()
+    setFormOpen(true)
+  }
+
+  function handleOpenEdit (reservation) {
+    setEditingReservation(reservation)
+    setPrefillValues(null)
+    setFormError('')
+    setActionError('')
+    setStatusMessage('')
+    clearError()
+    setFormOpen(true)
+  }
+
+  function handleCloseForm () {
+    setFormOpen(false)
+    setEditingReservation(null)
+    setPrefillValues(null)
+    setFormError('')
+  }
+
+  async function handleFormSubmit (payload) {
+    setFormError('')
+    const roomLabel = roomById.get(payload.roomId) || 'la salle'
+    try {
+      if (editingReservation) {
+        await updateReservation(editingReservation._id, payload)
+        setStatusMessage(
+          `La réservation de « ${roomLabel} » le ${payload.date} à ${payload.timeSlot} a été modifiée.`
+        )
+      } else {
+        await createReservation(payload)
+        setStatusMessage(
+          `La réservation de « ${roomLabel} » le ${payload.date} à ${payload.timeSlot} a été créée.`
+        )
+      }
+      handleCloseForm()
+    } catch (err) {
+      setFormError(formatApiErrorMessage(err))
+      clearError()
+    }
+  }
+
+  async function handleConfirmDelete () {
+    if (!deletingReservation) return
+    const target = deletingReservation
+    setActionError('')
+    setStatusMessage('')
+    try {
+      await deleteReservation(target._id)
+      if (editingReservation?._id === target._id) {
+        handleCloseForm()
+      }
+      setDeletingReservation(null)
+      setStatusMessage(
+        `La réservation de « ${target.roomName} » le ${target.date} à ${target.timeSlot} a été annulée.`
+      )
+    } catch (err) {
+      setDeletingReservation(null)
+      setActionError(formatApiErrorMessage(err))
+      clearError()
+    }
+  }
+
   return (
     <div className="page-stack">
       <PageHeader
         title="Réservations"
-        subtitle="Consultez les réservations actives par salle, date et créneau horaire."
+        subtitle="Consultez, créez et modifiez les réservations par salle, date et créneau horaire."
+        actions={(
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={handleOpenCreate}
+          >
+            + Ajouter une réservation
+          </button>
+        )}
       />
+
+      {statusMessage ? (
+        <AlertBanner
+          variant="success"
+          message={statusMessage}
+          onDismiss={() => setStatusMessage('')}
+        />
+      ) : null}
+
+      {actionError ? (
+        <AlertBanner
+          message={actionError}
+          onDismiss={() => setActionError('')}
+        />
+      ) : null}
+
+      {formOpen ? (
+        <ReservationForm
+          key={editingReservation ? editingReservation._id : prefillKey}
+          rooms={rooms}
+          students={students}
+          initialData={editingReservation}
+          defaultValues={prefillValues}
+          submitting={mutating}
+          submitError={formError || null}
+          onClearError={() => setFormError('')}
+          onSubmit={handleFormSubmit}
+          onCancel={handleCloseForm}
+        />
+      ) : null}
 
       <div className="filter-panel">
         <div className="filter-grid filter-grid--4">
@@ -151,7 +297,13 @@ function ReservationsPage () {
         ) : null}
       </div>
 
-      {error ? <AlertBanner message={error} onRetry={reload} /> : null}
+      {error ? (
+        <AlertBanner
+          message={error}
+          onRetry={reload}
+          onDismiss={clearError}
+        />
+      ) : null}
 
       <section aria-labelledby="reservations-results-heading" className="surface-panel">
         <div className="panel-header">
@@ -173,50 +325,31 @@ function ReservationsPage () {
                   : 'Aucune réservation n\'est actuellement enregistrée.'
               }
             />
-          ) : viewMode === 'card' ? (
-            <ul className="card-grid">
-              {filteredReservations.map((reservation) => (
-                <li key={reservation._id} className="entity-card">
-                  <div className="entity-card-header">
-                    <h3 className="entity-card-title">{reservation.roomName}</h3>
-                    <span className="badge badge--violet">{reservation.timeSlot}</span>
-                  </div>
-                  <p className="entity-card-subtitle">
-                    Étudiant : {reservation.studentName}
-                  </p>
-                  <p className="entity-card-meta">Date : {reservation.date}</p>
-                </li>
-              ))}
-            </ul>
           ) : (
-            <div className="table-wrap">
-              <table className="data-table">
-                <caption className="visually-hidden">Liste des réservations</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Salle</th>
-                    <th scope="col">Étudiant</th>
-                    <th scope="col">Date</th>
-                    <th scope="col">Créneau</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredReservations.map((reservation) => (
-                    <tr key={reservation._id}>
-                      <td className="cell-strong">{reservation.roomName}</td>
-                      <td>{reservation.studentName}</td>
-                      <td>{reservation.date}</td>
-                      <td>
-                        <span className="badge badge--violet">{reservation.timeSlot}</span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ReservationList
+              reservations={filteredReservations}
+              viewMode={viewMode}
+              onEdit={handleOpenEdit}
+              onDelete={setDeletingReservation}
+              disabled={mutating}
+            />
           )}
         </div>
       </section>
+
+      <ConfirmDialog
+        isOpen={Boolean(deletingReservation)}
+        title="Supprimer cette réservation ?"
+        message={
+          deletingReservation
+            ? `Voulez-vous vraiment annuler la réservation de « ${deletingReservation.roomName} » pour ${deletingReservation.studentName} le ${deletingReservation.date} à ${deletingReservation.timeSlot} ?`
+            : ''
+        }
+        confirmLabel="Supprimer"
+        loading={mutating}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeletingReservation(null)}
+      />
     </div>
   )
 }
