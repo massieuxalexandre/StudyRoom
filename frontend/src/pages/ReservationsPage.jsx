@@ -7,7 +7,6 @@ import JoinReservationForm from '../components/JoinReservationForm.jsx'
 import PageHeader from '../components/PageHeader.jsx'
 import ReservationForm from '../components/ReservationForm.jsx'
 import ReservationList from '../components/ReservationList.jsx'
-import ViewToggle from '../components/ViewToggle.jsx'
 import { useRole } from '../context/RoleContext.jsx'
 import { useReservations } from '../hooks/useReservations.js'
 import { useRooms } from '../hooks/useRooms.js'
@@ -43,7 +42,6 @@ function ReservationsPage () {
   const [roomFilter, setRoomFilter] = useState('')
   const [dateFilter, setDateFilter] = useState('')
   const [slotFilter, setSlotFilter] = useState('')
-  const [viewMode, setViewMode] = useState('card')
 
   const [formOpen, setFormOpen] = useState(() => Boolean(routePrefill) && !routeOpenJoin)
   const [joinOpen, setJoinOpen] = useState(() => routeOpenJoin)
@@ -406,7 +404,6 @@ function ReservationsPage () {
           <h2 id="reservations-results-heading" className="panel-title">
             Résultats ({filteredReservations.length})
           </h2>
-          <ViewToggle viewMode={viewMode} onChange={setViewMode} />
         </div>
 
         <div className="panel-body">
@@ -426,7 +423,6 @@ function ReservationsPage () {
           ) : (
             <ReservationList
               reservations={filteredReservations}
-              viewMode={viewMode}
               onEdit={handleOpenEdit}
               onDelete={setDeletingReservation}
               disabled={mutating}

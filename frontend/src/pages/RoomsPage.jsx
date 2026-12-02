@@ -6,7 +6,6 @@ import EmptyState from '../components/EmptyState.jsx'
 import PageHeader from '../components/PageHeader.jsx'
 import RoomForm from '../components/RoomForm.jsx'
 import RoomList from '../components/RoomList.jsx'
-import ViewToggle from '../components/ViewToggle.jsx'
 import { useRole } from '../context/RoleContext.jsx'
 import { useRooms } from '../hooks/useRooms.js'
 import { sortRoomsByName } from '../utils/apiClient.js'
@@ -31,7 +30,6 @@ function RoomsPage () {
 
   const [searchTerm, setSearchTerm] = useState('')
   const [minCapacity, setMinCapacity] = useState('')
-  const [viewMode, setViewMode] = useState('card')
 
   const [formOpen, setFormOpen] = useState(false)
   const [editingRoom, setEditingRoom] = useState(null)
@@ -236,7 +234,6 @@ function RoomsPage () {
           <h2 id="rooms-results-heading" className="panel-title">
             Résultats ({filteredRooms.length})
           </h2>
-          <ViewToggle viewMode={viewMode} onChange={setViewMode} />
         </div>
 
         <div className="panel-body">
@@ -254,7 +251,6 @@ function RoomsPage () {
           ) : (
             <RoomList
               rooms={filteredRooms}
-              viewMode={viewMode}
               readOnly={isReadOnly}
               onEdit={isReadOnly ? null : handleOpenEdit}
               onDelete={isReadOnly ? null : setDeletingRoom}

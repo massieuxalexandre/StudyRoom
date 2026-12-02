@@ -21,26 +21,16 @@ const STUDENT_COLUMNS = [
   }
 ]
 
-function StudentList ({ students, viewMode, onEdit, onDelete, disabled = false }) {
+function StudentList ({ students, onEdit, onDelete, disabled = false }) {
   return (
     <ResourceList
       items={students}
-      viewMode={viewMode}
       caption="Liste des étudiants"
       columns={STUDENT_COLUMNS}
       onEdit={onEdit}
       onDelete={onDelete}
       getItemLabel={(student) => `l'étudiant ${student.name}`}
       disabled={disabled}
-      renderCard={(student) => (
-        <>
-          <div className="entity-card-header">
-            <h3 className="entity-card-title">{student.name}</h3>
-          </div>
-          <p className="entity-card-subtitle">{student.email}</p>
-          <p className="entity-card-meta">Identifiant : {student._id}</p>
-        </>
-      )}
     />
   )
 }
@@ -53,7 +43,6 @@ StudentList.propTypes = {
       email: PropTypes.string.isRequired
     })
   ).isRequired,
-  viewMode: PropTypes.oneOf(['card', 'list']).isRequired,
   onEdit: PropTypes.func.isRequired,
   onDelete: PropTypes.func.isRequired,
   disabled: PropTypes.bool

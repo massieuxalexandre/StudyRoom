@@ -7,9 +7,9 @@ function renderReservationMode (reservation) {
     return <GroupCodeBadge groupCode={reservation.groupCode} />
   }
   if (reservation.isGroup) {
-    return <span className="badge badge--accent">Groupe</span>
+    return 'Groupe'
   }
-  return <span className="badge badge--neutral">Solo</span>
+  return 'Solo'
 }
 
 const RESERVATION_COLUMNS = [
@@ -32,9 +32,7 @@ const RESERVATION_COLUMNS = [
   {
     key: 'timeSlot',
     header: 'Créneau',
-    render: (reservation) => (
-      <span className="badge badge--accent">{reservation.timeSlot}</span>
-    )
+    render: (reservation) => reservation.timeSlot
   },
   {
     key: 'mode',
@@ -43,11 +41,10 @@ const RESERVATION_COLUMNS = [
   }
 ]
 
-function ReservationList ({ reservations, viewMode, onEdit, onDelete, disabled = false }) {
+function ReservationList ({ reservations, onEdit, onDelete, disabled = false }) {
   return (
     <ResourceList
       items={reservations}
-      viewMode={viewMode}
       caption="Liste des réservations"
       columns={RESERVATION_COLUMNS}
       onEdit={onEdit}
@@ -56,23 +53,6 @@ function ReservationList ({ reservations, viewMode, onEdit, onDelete, disabled =
         `la réservation de ${reservation.roomName} le ${reservation.date} à ${reservation.timeSlot}`
       )}
       disabled={disabled}
-      renderCard={(reservation) => (
-        <>
-          <div className="entity-card-header">
-            <h3 className="entity-card-title">{reservation.roomName}</h3>
-            <span className="badge badge--accent">{reservation.timeSlot}</span>
-          </div>
-          <p className="entity-card-subtitle">
-            Étudiant : {reservation.studentName}
-          </p>
-          <p className="entity-card-meta">Date : {reservation.date}</p>
-          {reservation.isGroup ? (
-            <div className="entity-card-group-row">
-              {renderReservationMode(reservation)}
-            </div>
-          ) : null}
-        </>
-      )}
     />
   )
 }
@@ -91,7 +71,6 @@ ReservationList.propTypes = {
       groupCode: PropTypes.string
     })
   ).isRequired,
-  viewMode: PropTypes.oneOf(['card', 'list']).isRequired,
   onEdit: PropTypes.func.isRequired,
   onDelete: PropTypes.func.isRequired,
   disabled: PropTypes.bool
