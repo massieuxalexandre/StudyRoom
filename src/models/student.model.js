@@ -1,4 +1,6 @@
 import mongoose from 'mongoose'
+import { defaultStudentPassword, hashSecret } from '../utils/credentials.js'
+import { isStudentEmail, isStudyYear, studentEmailError, studentSchools } from '../utils/validation.js'
 
 const studentSchema = new mongoose.Schema(
   {
@@ -16,12 +18,22 @@ const studentSchema = new mongoose.Schema(
       lowercase: true,
       minlength: [1, 'email must contain between 1 and 120 characters'],
       maxlength: [120, 'email must contain between 1 and 120 characters'],
-      match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Invalid email']
-    }
+      unique: true,
+      validate: [isStudentEmail, studentEmailError]
+    },
+    passwordHash: { type: String, select: false },
+    school: { type: String, enum: studentSchools },
+    studyYear: { type: Number, validate: [isStudyYear, 'Choose a study year between 1 and 5'] }
   },
   {
     timestamps: true,
-    collection: 'students'
+    collection: 'students',
+    toJSON: {
+      transform (_doc, student) {
+        delete student.passwordHash
+        return student
+      }
+    }
   }
 )
 
@@ -29,20 +41,21 @@ studentSchema.query.byEmail = function (email) {
   return this.where({ email: String(email).trim().toLowerCase() })
 }
 
-studentSchema.pre('save', function () {
+studentSchema.pre('save', async function () {
   if (typeof this.name === 'string') {
     this.name = this.name.trim()
   }
   if (typeof this.email === 'string') {
     this.email = this.email.trim().toLowerCase()
   }
+  if (this.isNew) this.passwordHash = await hashSecret(defaultStudentPassword)
 })
 
 studentSchema.pre('findOneAndDelete', async function () {
   const doc = await this.model.findOne(this.getFilter()).select('_id').lean()
   if (!doc) return
 
-  const hasReservation = await mongoose.model('Reservation').exists({ studentId: doc._id })
+  const hasReservation = await mongoose.model('Reservation').findOne().forStudent(doc._id).select('_id').lean()
   if (hasReservation) {
     const err = new Error('Cancel this student\'s reservations before deleting them')
     err.status = 409

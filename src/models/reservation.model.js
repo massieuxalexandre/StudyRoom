@@ -13,6 +13,10 @@ const reservationSchema = new mongoose.Schema(
       ref: 'Student',
       required: true
     },
+    participantIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Student' }],
+    joinCodeHash: { type: String, select: false },
+    joinAttempts: { type: Number, select: false },
+    joinWindowEndsAt: { type: Date, select: false },
     date: {
       type: String,
       required: [true, 'date must use YYYY-MM-DD'],
@@ -32,6 +36,7 @@ const reservationSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    optimisticConcurrency: true,
     collection: 'reservations'
   }
 )
@@ -43,12 +48,12 @@ reservationSchema.query.forRoomAndDate = function (roomId, date) {
 }
 
 reservationSchema.query.forStudent = function (studentId) {
-  return this.where({ studentId })
+  return this.where({ $or: [{ studentId }, { participantIds: studentId }] })
 }
 
 reservationSchema.pre('save', async function () {
-  const roomExists = await mongoose.model('Room').exists({ _id: this.roomId })
-  if (!roomExists) {
+  const room = await mongoose.model('Room').findById(this.roomId).select('capacity').lean()
+  if (!room) {
     const err = new Error('Room not found')
     err.status = 404
     throw err
@@ -58,6 +63,18 @@ reservationSchema.pre('save', async function () {
   if (!studentExists) {
     const err = new Error('Student not found')
     err.status = 404
+    throw err
+  }
+
+  if (this.participantIds.some(participant => participant.equals(this.studentId))) {
+    const err = new Error('The organizer is already a participant')
+    err.status = 409
+    throw err
+  }
+
+  if (this.participantIds.length >= room.capacity) {
+    const err = new Error('The room has no seats left')
+    err.status = 409
     throw err
   }
 

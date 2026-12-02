@@ -115,10 +115,10 @@ describe('validateStudentPayload', () => {
   it('trims name and email and lowercases email', () => {
     expect(validateStudentPayload({
       name: '  Alice Martin  ',
-      email: '  Alice.Martin@ESILV.fr  '
+      email: '  Alice.Martin@edu.devinci.fr  '
     })).toEqual({
       valid: true,
-      data: { name: 'Alice Martin', email: 'alice.martin@esilv.fr' }
+      data: { name: 'Alice Martin', email: 'alice.martin@edu.devinci.fr' }
     })
   })
 
@@ -141,7 +141,7 @@ describe('validateStudentPayload', () => {
     for (const email of ['alice', 'alice@', '@esilv.fr', 'alice@esilv', 'alice @esilv.fr']) {
       expect(validateStudentPayload({ name: 'Alice', email })).toEqual({
         valid: false,
-        message: 'Invalid email'
+        message: 'Use a prenom.nom@edu.devinci.fr email address'
       })
     }
   })

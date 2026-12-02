@@ -49,6 +49,16 @@ Par défaut, l'API écoute sur `http://localhost:3000`. Pour utiliser un autre p
 PORT=3001 npm run dev
 ```
 
+## Interface campus et réservations de groupe
+
+Ouvrez [l’interface StudyRoom](http://localhost:3000/etudes/) après avoir démarré le serveur. Pour réserver ou rejoindre un créneau, connectez-vous avec une adresse de la forme `prenom.nom@edu.devinci.fr`. Lors de la première connexion avec une adresse inconnue, choisissez votre école (EMLV ou ESILV) et votre année (1re à 5e). Le compte local est créé et la session s’ouvre automatiquement. Le mot de passe initial est `1234`.
+
+Lors de la création d’une réservation, cochez **Autoriser d’autres étudiants à rejoindre** et choisissez un code à quatre chiffres. Les étudiants invités trouvent le créneau dans **Réservations**, cliquent sur **Rejoindre** et saisissent le code. L’organisateur occupe une place et chaque étudiant invité rejoint la même réservation dans la limite de la capacité de la salle. Seul l’organisateur peut modifier ou annuler la réservation.
+
+Pour l’API, `POST /api/auth/login` ouvre la session pour un compte connu. Avec une adresse valide inconnue, il renvoie `202` et indique que l’inscription est nécessaire. `POST /api/auth/register` reçoit `email`, `school` et `studyYear` et ouvre la session après création. `GET /api/auth/session` consulte la session et `DELETE /api/auth/session` déconnecte le compte. `POST /api/reservations` accepte le champ facultatif `joinCode` (une chaîne de quatre chiffres, par exemple `"0042"`). `POST /api/reservations/:id/join` attend le `joinCode`. L’API identifie l’étudiant à partir de la session.
+
+Les réponses exposent `joinable` et `participantIds`. Le code est stocké sous forme d’empreinte et il est fixé à la création. Cinq tentatives incorrectes dans une fenêtre de cinq minutes suspendent temporairement l’accès à cette réservation.
+
 ## Inspecter la base avec `mongosh`
 
 Une fois connecté au cluster MongoDB Atlas avec `mongosh` :
@@ -83,9 +93,9 @@ Les trois schémas Mongoose activent `timestamps: true` (`createdAt`, `updatedAt
 - **`Student`** (`src/models/student.model.js`) : nettoie `name`, normalise `email` en minuscules (`pre('save')`), expose `byEmail`, et empêche la suppression (`pre('findOneAndDelete')`) s'il reste une réservation liée.
 - **`Reservation`** (`src/models/reservation.model.js`) : référence `Room` et `Student` via `ObjectId`, vérifie l'existence des entités liées et l'absence de conflit avant sauvegarde (`pre('save')`), définit un index unique `{ roomId: 1, date: 1, timeSlot: 1 }`, et expose `forRoomAndDate` et `forStudent`.
 
-## Les 16 routes métier et 5 routes techniques
+## Les 17 routes métier et 5 routes techniques
 
-### 15 routes CRUD + 1 route de disponibilité (16 endpoints métier)
+### 15 routes CRUD, 1 route de disponibilité et 1 route d’invitation
 
 | Action | Salles | Étudiants | Réservations |
 |---|---|---|---|
@@ -95,6 +105,7 @@ Les trois schémas Mongoose activent `timestamps: true` (`createdAt`, `updatedAt
 | Modifier | `PUT /api/rooms/:id` | `PUT /api/students/:id` | `PUT /api/reservations/:id` |
 | Supprimer | `DELETE /api/rooms/:id` | `DELETE /api/students/:id` | `DELETE /api/reservations/:id` |
 | Disponibilités | `GET /api/rooms/:roomId/availability?date=YYYY-MM-DD` | | |
+| Rejoindre | | | `POST /api/reservations/:id/join` |
 
 ### 5 routes techniques
 
@@ -137,8 +148,10 @@ Avant de supprimer une salle ou un étudiant, annuler les réservations qui le r
 | `201` | Création réussie, document retourné avec son `_id` |
 | `204` | Suppression réussie, sans corps de réponse |
 | `400` | Identifiant `ObjectId` invalide, champ manquant ou données invalides |
+| `403` | Code d’invitation incorrect ou réservation fermée aux inscriptions |
 | `404` | Document absent ou référence à une salle / un étudiant absent |
-| `409` | Créneau déjà occupé ou suppression d'un document encore référencé |
+| `409` | Créneau déjà occupé, salle complète ou conflit avec une réservation existante |
+| `429` | Limite de tentatives de code atteinte |
 | `500` | Erreur interne, avec message générique |
 
 Les erreurs ont la forme `{ "error": true, "message": "..." }`. Une validation refusée ne modifie pas la base de données.

@@ -2,7 +2,7 @@ import request from 'supertest'
 import { describe, it, expect } from 'vitest'
 import app from '../../src/app.js'
 import Student from '../../src/models/student.model.js'
-import { setupTestDb, createRoom, createStudent, createReservation } from '../helpers/mongoTestDb.js'
+import { setupTestDb, createRoom, createStudent, createReservation, loginStudent } from '../helpers/mongoTestDb.js'
 
 setupTestDb()
 
@@ -16,11 +16,11 @@ describe('Students API (/api/students)', () => {
 
     const createdRes = await request(app)
       .post('/api/students')
-      .send({ name: '  Alice Martin  ', email: '  Alice.Martin@ESILV.FR  ' })
+      .send({ name: '  Alice Martin  ', email: '  Alice.Martin@edu.devinci.fr  ' })
     expect(createdRes.status).toBe(201)
     expect(createdRes.body).toMatchObject({
       name: 'Alice Martin',
-      email: 'alice.martin@esilv.fr'
+      email: 'alice.martin@edu.devinci.fr'
     })
     expect(createdRes.body._id).toMatch(/^[0-9a-f]{24}$/)
     expect(createdRes.body.createdAt).toBeDefined()
@@ -34,15 +34,15 @@ describe('Students API (/api/students)', () => {
 
     const getRes = await request(app).get(`/api/students/${studentId}`)
     expect(getRes.status).toBe(200)
-    expect(getRes.body.email).toBe('alice.martin@esilv.fr')
+    expect(getRes.body.email).toBe('alice.martin@edu.devinci.fr')
 
     const updateRes = await request(app)
       .put(`/api/students/${studentId}`)
-      .send({ name: 'Alice M.', email: 'ALICE.M@ESILV.FR', _id: MISSING_ID })
+      .send({ name: 'Alice M.', email: 'ALICE.M@EDU.DEVINCI.FR', _id: MISSING_ID })
     expect(updateRes.status).toBe(200)
     expect(updateRes.body._id).toBe(studentId)
     expect(updateRes.body.name).toBe('Alice M.')
-    expect(updateRes.body.email).toBe('alice.m@esilv.fr')
+    expect(updateRes.body.email).toBe('alice.m@edu.devinci.fr')
 
     const deleteRes = await request(app).delete(`/api/students/${studentId}`)
     expect(deleteRes.status).toBe(204)
@@ -54,7 +54,7 @@ describe('Students API (/api/students)', () => {
   })
 
   it('returns 400 for invalid ObjectId, email, or name without mutating DB', async () => {
-    const student = await createStudent({ name: 'Bob', email: 'bob@esilv.fr' })
+    const student = await createStudent({ name: 'Bob', email: 'bob.bernard@edu.devinci.fr' })
 
     for (const method of ['get', 'put', 'delete']) {
       const res = await request(app)[method]('/api/students/invalid-id')
@@ -66,17 +66,17 @@ describe('Students API (/api/students)', () => {
       .post('/api/students')
       .send({ name: 'Claire', email: 'not-an-email' })
     expect(badEmail.status).toBe(400)
-    expect(badEmail.body).toEqual({ error: true, message: 'Invalid email' })
+    expect(badEmail.body).toEqual({ error: true, message: 'Use a prenom.nom@edu.devinci.fr email address' })
 
     const badUpdate = await request(app)
       .put(`/api/students/${student._id}`)
-      .send({ name: '', email: 'bob@esilv.fr' })
+      .send({ name: '', email: 'bob.bernard@edu.devinci.fr' })
     expect(badUpdate.status).toBe(400)
     expect(badUpdate.body.error).toBe(true)
 
     const listRes = await request(app).get('/api/students')
     expect(listRes.body).toHaveLength(1)
-    expect(listRes.body[0]).toMatchObject({ name: 'Bob', email: 'bob@esilv.fr' })
+    expect(listRes.body[0]).toMatchObject({ name: 'Bob', email: 'bob.bernard@edu.devinci.fr' })
   })
 
   it('returns 404 when getting, updating, or deleting a missing student', async () => {
@@ -86,7 +86,7 @@ describe('Students API (/api/students)', () => {
 
     const putRes = await request(app)
       .put(`/api/students/${MISSING_ID}`)
-      .send({ name: 'Ghost', email: 'ghost@esilv.fr' })
+      .send({ name: 'Ghost', email: 'ghost.etudiant@edu.devinci.fr' })
     expect(putRes.status).toBe(404)
     expect(putRes.body).toEqual({ error: true, message: 'Student not found' })
 
@@ -113,7 +113,8 @@ describe('Students API (/api/students)', () => {
     const stillExists = await request(app).get(`/api/students/${student._id}`)
     expect(stillExists.status).toBe(200)
 
-    const cancelRes = await request(app).delete(`/api/reservations/${reservation._id}`)
+    const agent = await loginStudent(student)
+    const cancelRes = await agent.delete(`/api/reservations/${reservation._id}`)
     expect(cancelRes.status).toBe(204)
 
     const allowedDelete = await request(app).delete(`/api/students/${student._id}`)
@@ -121,10 +122,10 @@ describe('Students API (/api/students)', () => {
   })
 
   it('supports Student Mongoose query helper byEmail', async () => {
-    await createStudent({ name: 'Alice', email: 'alice@esilv.fr' })
-    await createStudent({ name: 'Bob', email: 'bob@esilv.fr' })
+    await createStudent({ name: 'Alice', email: 'alice.dupont@edu.devinci.fr' })
+    await createStudent({ name: 'Bob', email: 'bob.bernard@edu.devinci.fr' })
 
-    const found = await Student.find().byEmail('  ALICE@ESILV.FR  ').lean()
+    const found = await Student.find().byEmail('  ALICE.DUPONT@EDU.DEVINCI.FR  ').lean()
     expect(found).toHaveLength(1)
     expect(found[0].name).toBe('Alice')
   })

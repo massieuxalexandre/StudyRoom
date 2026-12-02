@@ -1,7 +1,7 @@
 import request from 'supertest'
 import { describe, it, expect } from 'vitest'
 import app from '../../src/app.js'
-import { setupTestDb, createRoom, createStudent, createReservation } from '../helpers/mongoTestDb.js'
+import { setupTestDb, createRoom, createStudent, createReservation, loginStudent } from '../helpers/mongoTestDb.js'
 
 setupTestDb()
 
@@ -12,6 +12,7 @@ describe('Room Availability API (/api/rooms/:roomId/availability)', () => {
     const room = await createRoom()
     const otherRoom = await createRoom({ name: 'Salle B', capacity: 12 })
     const student = await createStudent()
+    const agent = await loginStudent(student)
     const date = '2027-05-12'
 
     // Initially all 6 slots are available
@@ -50,7 +51,7 @@ describe('Room Availability API (/api/rooms/:roomId/availability)', () => {
     })
 
     // Reschedule 10:00 -> 15:00
-    const updateRes = await request(app)
+    const updateRes = await agent
       .put(`/api/reservations/${reservation._id}`)
       .send({
         roomId: room._id,
@@ -66,7 +67,7 @@ describe('Room Availability API (/api/rooms/:roomId/availability)', () => {
     expect(rescheduledRes.body.find(slot => slot.timeSlot === '15:00')?.available).toBe(false)
 
     // Cancel reservation -> frees 15:00
-    const deleteRes = await request(app).delete(`/api/reservations/${reservation._id}`)
+    const deleteRes = await agent.delete(`/api/reservations/${reservation._id}`)
     expect(deleteRes.status).toBe(204)
 
     const freedRes = await request(app).get(`/api/rooms/${room._id}/availability?date=${date}`)

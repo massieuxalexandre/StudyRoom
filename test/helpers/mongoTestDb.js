@@ -6,6 +6,7 @@ import app from '../../src/app.js'
 import Room from '../../src/models/room.model.js'
 import Student from '../../src/models/student.model.js'
 import Reservation from '../../src/models/reservation.model.js'
+import Session from '../../src/models/session.model.js'
 
 export function setupTestDb () {
   let mongoServer
@@ -23,6 +24,7 @@ export function setupTestDb () {
   beforeEach(async () => {
     await Promise.all([
       Reservation.deleteMany({}),
+      Session.deleteMany({}),
       Room.deleteMany({}),
       Student.deleteMany({})
     ])
@@ -47,15 +49,24 @@ export async function createRoom (overrides = {}) {
 export async function createStudent (overrides = {}) {
   const res = await request(app)
     .post('/api/students')
-    .send({ name: 'Alice Martin', email: 'alice@esilv.fr', ...overrides })
+    .send({ name: 'Alice Martin', email: 'alice.martin@edu.devinci.fr', ...overrides })
   expect(res.status).toBe(201)
   return res.body
 }
 
 export async function createReservation (overrides = {}) {
-  const res = await request(app)
+  const student = await Student.findById(overrides.studentId).select('email').lean()
+  const agent = await loginStudent(student)
+  const res = await agent
     .post('/api/reservations')
     .send({ date: '2027-05-12', timeSlot: '09:00', ...overrides })
   expect(res.status).toBe(201)
   return res.body
+}
+
+export async function loginStudent (student) {
+  const agent = request.agent(app)
+  const res = await agent.post('/api/auth/login').send({ email: student.email, password: '1234' })
+  expect(res.status).toBe(200)
+  return agent
 }

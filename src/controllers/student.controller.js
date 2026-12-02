@@ -31,6 +31,7 @@ export async function createStudent (req, res, next) {
     const student = await Student.create(result.data)
     res.status(201).json(student)
   } catch (err) {
+    if (err.code === 11000) return res.status(409).json({ error: true, message: 'This student email is already registered' })
     next(err)
   }
 }
@@ -50,6 +51,7 @@ export async function updateStudent (req, res, next) {
     await student.save()
     res.json(student)
   } catch (err) {
+    if (err.code === 11000) return res.status(409).json({ error: true, message: 'This student email is already registered' })
     next(err)
   }
 }

@@ -2,7 +2,7 @@ import request from 'supertest'
 import { describe, it, expect } from 'vitest'
 import app from '../../src/app.js'
 import Room from '../../src/models/room.model.js'
-import { setupTestDb, createRoom, createStudent, createReservation } from '../helpers/mongoTestDb.js'
+import { setupTestDb, createRoom, createStudent, createReservation, loginStudent } from '../helpers/mongoTestDb.js'
 
 setupTestDb()
 
@@ -117,7 +117,8 @@ describe('Rooms API (/api/rooms)', () => {
     const stillExists = await request(app).get(`/api/rooms/${room._id}`)
     expect(stillExists.status).toBe(200)
 
-    const cancelRes = await request(app).delete(`/api/reservations/${reservation._id}`)
+    const agent = await loginStudent(student)
+    const cancelRes = await agent.delete(`/api/reservations/${reservation._id}`)
     expect(cancelRes.status).toBe(204)
 
     const allowedDelete = await request(app).delete(`/api/rooms/${room._id}`)

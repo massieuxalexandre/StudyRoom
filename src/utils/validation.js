@@ -2,10 +2,24 @@ export const timeSlots = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00']
 
 const OBJECT_ID_REGEX = /^[0-9a-fA-F]{24}$/
 const DATE_FORMAT_REGEX = /^\d{4}-\d{2}-\d{2}$/
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const STUDENT_EMAIL_REGEX = /^[a-z]+(?:-[a-z]+)*\.[a-z]+(?:-[a-z]+)*@edu\.devinci\.fr$/
+export const studentEmailError = 'Use a prenom.nom@edu.devinci.fr email address'
+export const studentSchools = ['EMLV', 'ESILV']
+
+export function isStudentEmail (email) {
+  return typeof email === 'string' && email.length <= 120 && STUDENT_EMAIL_REGEX.test(email)
+}
+
+export function isStudyYear (year) {
+  return Number.isInteger(year) && year >= 1 && year <= 5
+}
 
 export function isValidObjectId (value) {
   return typeof value === 'string' && OBJECT_ID_REGEX.test(value)
+}
+
+export function isValidJoinCode (value) {
+  return typeof value === 'string' && /^[0-9]{4}$/.test(value)
 }
 
 export function isValidDate (value) {
@@ -50,8 +64,8 @@ export function validateStudentPayload (body) {
   }
 
   const email = rawEmail.toLowerCase()
-  if (!EMAIL_REGEX.test(email)) {
-    return { valid: false, message: 'Invalid email' }
+  if (!isStudentEmail(email)) {
+    return { valid: false, message: studentEmailError }
   }
 
   return { valid: true, data: { name, email } }

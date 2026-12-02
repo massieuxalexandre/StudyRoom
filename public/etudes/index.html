@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f6fa">
+  <meta name="description" content="Réservez une salle d’étude sur le campus et organisez vos séances de travail en groupe.">
+  <title>StudyRoom | Salles d’étude</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Aller au contenu</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#reserver" aria-label="StudyRoom, accueil">
+        <span class="brand-mark" aria-hidden="true"><span class="book-mark"></span></span>
+        <span>StudyRoom<small>Salles d’étude</small></span>
+      </a>
+      <nav class="navigation" aria-label="Navigation principale">
+        <a href="#reserver" data-nav="reserver" aria-current="page">Réserver</a>
+        <a href="#reservations" data-nav="reservations">Réservations</a>
+        <a href="#gestion" data-nav="gestion">Salles &amp; étudiants</a>
+      </nav>
+      <div class="account-controls">
+        <span id="account-name" class="account-name" hidden></span>
+        <button id="login-button" class="button secondary small" type="button">Se connecter</button>
+        <button id="logout-button" class="button secondary small" type="button" hidden>Se déconnecter</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="content" class="shell" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <span class="hero-label">Bibliothèque du campus</span>
+        <h1 id="hero-title">Réservez votre<br class="hero-break"> <em>salle d’étude.</em></h1>
+        <p>Planifiez vos séances de révision en solo ou invitez votre groupe sur le même créneau.</p>
+        <a class="button hero-button" href="#creneaux">Consulter les créneaux</a>
+      </div>
+      <figure class="hero-scene">
+        <img src="./bibliotheque-campus.jpg" alt="Des étudiants travaillent ensemble à une table de bibliothèque sur le campus." width="1536" height="1024" fetchpriority="high">
+      </figure>
+    </section>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="load-error" class="notice" role="alert" hidden>
+      <span id="load-error-text"></span>
+      <button id="retry-data" class="button small secondary" type="button">Réessayer</button>
+    </div>
+
+    <section class="workspace" data-page="reserver" aria-labelledby="booking-title">
+      <div class="booking-grid">
+        <article class="card booking-card" id="creneaux" tabindex="-1">
+          <div class="card-header">
+            <span class="tile-icon tile-blue" aria-hidden="true">▦</span>
+            <div>
+              <h2 id="booking-title">Réserver une salle</h2>
+              <p id="booking-intro">Sélectionnez une salle et un créneau disponible.</p>
+            </div>
+          </div>
+          <form id="booking-form">
+            <div class="field-grid">
+              <label class="field">Salle <select id="booking-room" name="room" required></select></label>
+              <label class="field">Date <input id="booking-date" name="date" type="date" required></label>
+            </div>
+            <fieldset class="slots-fieldset">
+              <legend>Créneau</legend>
+              <div id="booking-slots" class="slots" aria-describedby="availability-note"></div>
+              <p id="availability-note" class="field-note" aria-live="polite"></p>
+            </fieldset>
+            <div class="booking-account">
+              <p id="booking-account-status">Connectez-vous avec votre adresse étudiante pour réserver.</p>
+              <button id="booking-login" class="button secondary small" type="button">Se connecter</button>
+            </div>
+            <div class="group-option" id="booking-group">
+              <label class="check-field"><input id="booking-share" name="share" type="checkbox"> Autoriser d’autres étudiants à rejoindre</label>
+              <div id="booking-code-field" class="group-code" hidden>
+                <label class="field">Code d’invitation <input id="booking-code" name="joinCode" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="0000" disabled></label>
+                <p class="field-note">Communiquez ce code à quatre chiffres aux étudiants que vous invitez.</p>
+              </div>
+            </div>
+            <p id="booking-error" class="form-error" role="alert" hidden></p>
+            <div class="form-actions">
+              <button id="booking-submit" class="button primary" type="submit" disabled>Confirmer la réservation</button>
+              <button id="booking-cancel" class="button secondary" type="button" hidden>Annuler la modification</button>
+            </div>
+          </form>
+        </article>
+
+        <aside class="booking-aside" aria-label="Réservations à venir et aide">
+          <article class="card agenda-card">
+            <div class="card-header">
+              <span class="tile-icon tile-slate" aria-hidden="true">▤</span>
+              <div><h2>À venir</h2><p>Prochaines séances sur le campus.</p></div>
+            </div>
+            <div id="upcoming" class="upcoming" aria-live="polite" aria-busy="true"></div>
+            <a class="text-link" href="#reservations">Voir toutes les réservations</a>
+          </article>
+          <article class="help-card">
+            <span class="tile-icon tile-blue" aria-hidden="true">＋</span>
+            <div>
+              <h3>Vous avez un code d’invitation ?</h3>
+              <p>Sélectionnez la réservation et saisissez le code donné par l’organisateur.</p>
+              <a class="text-link" href="#reservations">Rejoindre une réservation</a>
+            </div>
+          </article>
+        </aside>
+      </div>
+    </section>
+
+    <section class="workspace" data-page="reservations" aria-labelledby="reservations-title" hidden>
+      <article class="card list-card">
+        <div class="card-header with-action">
+          <span class="tile-icon tile-slate" aria-hidden="true">▤</span>
+          <div><h2 id="reservations-title" tabindex="-1">Les réservations</h2><p>Consultez les créneaux et rejoignez les séances sur invitation.</p></div>
+          <button type="button" class="button primary" id="new-booking">Nouvelle réservation</button>
+        </div>
+        <div id="reservation-list" aria-live="polite" aria-busy="true"></div>
+      </article>
+    </section>
+
+    <section class="workspace" data-page="gestion" aria-label="Gestion des salles et des étudiants" hidden>
+      <div class="manage-grid">
+        <article class="card list-card">
+          <div class="card-header with-action">
+            <span class="tile-icon tile-blue" aria-hidden="true">▦</span>
+            <div><h2 id="management-title" tabindex="-1">Salles</h2><p>Les espaces à réserver.</p></div>
+            <button type="button" class="button secondary" data-add="rooms">Ajouter une salle</button>
+          </div>
+          <div id="room-list" aria-live="polite" aria-busy="true"></div>
+        </article>
+        <article class="card list-card">
+          <div class="card-header with-action">
+            <span class="tile-icon tile-slate" aria-hidden="true">▤</span>
+            <div><h2>Étudiants</h2><p>Les personnes qui peuvent réserver.</p></div>
+            <button type="button" class="button secondary" data-add="students">Ajouter un étudiant</button>
+          </div>
+          <div id="student-list" aria-live="polite" aria-busy="true"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell footer"><span>StudyRoom</span><span>Bibliothèque du campus</span></footer>
+
+  <dialog id="action-dialog" aria-labelledby="dialog-title">
+    <form id="dialog-form">
+      <div class="dialog-header">
+        <h2 id="dialog-title"></h2>
+        <button id="dialog-close" class="dialog-close" type="button" aria-label="Fermer">×</button>
+      </div>
+      <div id="dialog-fields"></div>
+      <p id="dialog-error" class="form-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button id="dialog-submit" class="button primary" type="submit">Enregistrer</button>
+        <button id="dialog-cancel" class="button secondary" type="button">Retour</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
