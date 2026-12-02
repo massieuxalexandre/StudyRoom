@@ -18,8 +18,9 @@ export function useValidatedForm ({
   }, [])
 
   const handleChange = useCallback((event) => {
-    const { name, value } = event.target
-    setValues((prev) => ({ ...prev, [name]: value }))
+    const { name, type, value, checked } = event.target
+    const nextValue = type === 'checkbox' ? checked : value
+    setValues((prev) => ({ ...prev, [name]: nextValue }))
     setDirty((prev) => (prev[name] ? prev : { ...prev, [name]: true }))
     setErrors((prev) => {
       if (!prev[name]) return prev
@@ -28,14 +29,15 @@ export function useValidatedForm ({
       return next
     })
     if (onValuesChange) {
-      onValuesChange(name, value)
+      onValuesChange(name, nextValue)
     }
   }, [onValuesChange])
 
   const handleBlur = useCallback((event) => {
-    const { name, value } = event.target
+    const { name, type, value, checked } = event.target
     if (!dirty[name]) return
-    const message = validateField(name, value)
+    const currentValue = type === 'checkbox' ? checked : value
+    const message = validateField(name, currentValue)
     setErrors((prev) => {
       if (!message) {
         if (!prev[name]) return prev

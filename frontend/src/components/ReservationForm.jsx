@@ -1,7 +1,7 @@
-import { useCallback, useId } from 'react'
+import { useCallback, useId, useMemo } from 'react'
 import PropTypes from 'prop-types'
 import { useValidatedForm } from '../hooks/useValidatedForm.js'
-import { TIME_SLOTS, getTodayDateString } from '../utils/apiClient.js'
+import { TIME_SLOTS, getTodayDateString, sortRoomsByName } from '../utils/apiClient.js'
 import { validateReservationField, validateReservationForm } from '../utils/formValidation.js'
 
 const FIELD_ORDER = ['roomId', 'studentId', 'date', 'timeSlot']
@@ -24,14 +24,17 @@ function ReservationForm ({
   const studentIdInputId = `${formId}-student`
   const dateInputId = `${formId}-date`
   const slotInputId = `${formId}-slot`
+  const isGroupInputId = `${formId}-is-group`
 
   const isEditing = Boolean(initialData)
+  const sortedRooms = useMemo(() => sortRoomsByName(rooms), [rooms])
 
   const initialValues = {
     roomId: initialData?.roomId ?? defaultValues?.roomId ?? '',
     studentId: lockedStudent?._id ?? initialData?.studentId ?? defaultValues?.studentId ?? '',
     date: initialData?.date ?? defaultValues?.date ?? getTodayDateString(),
-    timeSlot: initialData?.timeSlot ?? defaultValues?.timeSlot ?? ''
+    timeSlot: initialData?.timeSlot ?? defaultValues?.timeSlot ?? '',
+    isGroup: Boolean(initialData?.isGroup ?? defaultValues?.isGroup ?? false)
   }
 
   const handleValidSubmit = useCallback((values) => {
@@ -39,7 +42,8 @@ function ReservationForm ({
       roomId: values.roomId,
       studentId: lockedStudent ? lockedStudent._id : values.studentId,
       date: values.date.trim(),
-      timeSlot: values.timeSlot
+      timeSlot: values.timeSlot,
+      isGroup: Boolean(values.isGroup)
     })
   }, [lockedStudent, onSubmit])
 
@@ -93,7 +97,7 @@ function ReservationForm ({
               aria-describedby={errors.roomId ? `${roomIdInputId}-error ${roomIdInputId}-help` : `${roomIdInputId}-help`}
             >
               <option value="">Sélectionner une salle...</option>
-              {rooms.map((room) => (
+              {sortedRooms.map((room) => (
                 <option key={room._id} value={room._id}>
                   {room.name} ({room.capacity} places)
                 </option>
@@ -223,6 +227,33 @@ function ReservationForm ({
               </p>
             ) : null}
           </div>
+
+          <div className="form-field form-field--full">
+            <div className="checkbox-row">
+              <input
+                id={isGroupInputId}
+                name="isGroup"
+                type="checkbox"
+                className="form-checkbox"
+                checked={Boolean(values.isGroup)}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                aria-describedby={`${isGroupInputId}-help`}
+              />
+              <label htmlFor={isGroupInputId} className="checkbox-label">
+                Réserver pour plusieurs (générer un code d'invitation)
+              </label>
+            </div>
+            <span id={`${isGroupInputId}-help`} className="form-hint">
+              Un code unique sera généré automatiquement. Une autre personne ne pourra réserver ce créneau qu'avec ce code.
+            </span>
+            {isEditing && initialData?.isGroup && initialData?.groupCode ? (
+              <div className="readonly-code-box">
+                <span className="readonly-code-label">Code d'invitation actuel :</span>
+                <code className="group-code-pill">{initialData.groupCode}</code>
+              </div>
+            ) : null}
+          </div>
         </div>
 
         <div className="form-actions">
@@ -276,13 +307,16 @@ ReservationForm.propTypes = {
     roomId: PropTypes.string.isRequired,
     studentId: PropTypes.string.isRequired,
     date: PropTypes.string.isRequired,
-    timeSlot: PropTypes.string.isRequired
+    timeSlot: PropTypes.string.isRequired,
+    isGroup: PropTypes.bool,
+    groupCode: PropTypes.string
   }),
   defaultValues: PropTypes.shape({
     roomId: PropTypes.string,
     studentId: PropTypes.string,
     date: PropTypes.string,
-    timeSlot: PropTypes.string
+    timeSlot: PropTypes.string,
+    isGroup: PropTypes.bool
   }),
   submitting: PropTypes.bool,
   submitError: PropTypes.string,

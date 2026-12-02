@@ -224,4 +224,69 @@ describe('Reservations API (/api/reservations)', () => {
     expect(aliceReservations).toHaveLength(1)
     expect(aliceReservations[0].timeSlot).toBe('09:00')
   })
+
+  it('supports group reservations with auto-generated code, joining via code, and capacity/auth checks', async () => {
+    const room = await createRoom({ name: 'Group Box', capacity: 2 })
+    const student1 = await createStudent({ name: 'Alice', email: 'alice@edu.devinci.fr' })
+    const student2 = await createStudent({ name: 'Bob', email: 'bob@edu.devinci.fr' })
+    const student3 = await createStudent({ name: 'Chloe', email: 'chloe@edu.devinci.fr' })
+
+    const hostRes = await request(app)
+      .post('/api/reservations')
+      .send({
+        roomId: room._id,
+        studentId: student1._id,
+        date: '2027-06-15',
+        timeSlot: '10:00',
+        isGroup: true
+      })
+    expect(hostRes.status).toBe(201)
+    expect(hostRes.body.isGroup).toBe(true)
+    expect(hostRes.body.groupCode).toMatch(/^[A-Z0-9]{6,8}$/)
+
+    const groupCode = hostRes.body.groupCode
+
+    // Without code, second student cannot book this slot
+    const noCodeRes = await request(app)
+      .post('/api/reservations')
+      .send({
+        roomId: room._id,
+        studentId: student2._id,
+        date: '2027-06-15',
+        timeSlot: '10:00'
+      })
+    expect(noCodeRes.status).toBe(409)
+
+    // Wrong code on /join returns 404
+    const wrongJoin = await request(app)
+      .post('/api/reservations/join')
+      .send({ studentId: student2._id, groupCode: 'WRONG99' })
+    expect(wrongJoin.status).toBe(404)
+
+    // Valid code on /join succeeds (201)
+    const joinRes = await request(app)
+      .post('/api/reservations/join')
+      .send({ studentId: student2._id, groupCode: groupCode.toLowerCase() })
+    expect(joinRes.status).toBe(201)
+    expect(joinRes.body).toMatchObject({
+      roomId: room._id,
+      studentId: student2._id,
+      date: '2027-06-15',
+      timeSlot: '10:00',
+      isGroup: true,
+      groupCode
+    })
+
+    // Duplicate student join returns 409
+    const dupJoin = await request(app)
+      .post('/api/reservations/join')
+      .send({ studentId: student2._id, groupCode })
+    expect(dupJoin.status).toBe(409)
+
+    // Third student exceeds room capacity (2) -> 409
+    const fullJoin = await request(app)
+      .post('/api/reservations/join')
+      .send({ studentId: student3._id, groupCode })
+    expect(fullJoin.status).toBe(409)
+  })
 })

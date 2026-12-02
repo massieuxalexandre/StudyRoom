@@ -95,4 +95,29 @@ describe('Room Availability API (/api/rooms/:roomId/availability)', () => {
     expect(res.status).toBe(404)
     expect(res.body).toEqual({ error: true, message: 'Room not found' })
   })
+
+  it('exposes group reservation metadata only for group-booked slots', async () => {
+    const room = await createRoom({ name: 'Salle Groupe', capacity: 6 })
+    const student = await createStudent({ name: 'Lea', email: 'lea@edu.devinci.fr' })
+
+    const created = await request(app)
+      .post('/api/reservations')
+      .send({
+        roomId: room._id,
+        studentId: student._id,
+        date: '2027-06-16',
+        timeSlot: '14:00',
+        isGroup: true
+      })
+    expect(created.status).toBe(201)
+
+    const availRes = await request(app).get(`/api/rooms/${room._id}/availability?date=2027-06-16`)
+    expect(availRes.status).toBe(200)
+    expect(availRes.body.find(slot => slot.timeSlot === '14:00')).toEqual({
+      timeSlot: '14:00',
+      available: false,
+      isGroup: true,
+      participantCount: 1
+    })
+  })
 })

@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import AlertBanner from '../components/AlertBanner.jsx'
 import EmptyState from '../components/EmptyState.jsx'
+import GroupCodeBadge from '../components/GroupCodeBadge.jsx'
 import PageHeader from '../components/PageHeader.jsx'
 import { useRole } from '../context/RoleContext.jsx'
 import { useReservations } from '../hooks/useReservations.js'
@@ -115,6 +116,7 @@ function DashboardPage () {
                     <th scope="col">Étudiant</th>
                     <th scope="col">Date</th>
                     <th scope="col">Créneau</th>
+                    <th scope="col">Mode / Code</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -129,6 +131,15 @@ function DashboardPage () {
                       <td>{reservation.date}</td>
                       <td>
                         <span className="badge badge--accent">{reservation.timeSlot}</span>
+                      </td>
+                      <td>
+                        {reservation.isGroup && reservation.groupCode ? (
+                          <GroupCodeBadge groupCode={reservation.groupCode} />
+                        ) : reservation.isGroup ? (
+                          <span className="badge badge--accent">Groupe</span>
+                        ) : (
+                          <span className="badge badge--neutral">Solo</span>
+                        )}
                       </td>
                     </tr>
                   ))}
