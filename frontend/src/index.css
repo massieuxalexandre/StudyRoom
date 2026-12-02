@@ -968,6 +968,15 @@ a {
     right: 16px;
   }
 
+  .main-nav {
+    width: 100%;
+    overflow-x: visible;
+  }
+
+  .nav-list {
+    flex-wrap: wrap;
+  }
+
   .nav-link {
     min-height: 44px;
     padding: 0 10px;

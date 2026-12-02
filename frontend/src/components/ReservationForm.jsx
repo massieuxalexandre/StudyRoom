@@ -82,6 +82,7 @@ function ReservationForm ({
               ref={registerRef('roomId')}
               id={roomIdInputId}
               name="roomId"
+              autoComplete="off"
               className={errors.roomId ? 'form-control form-control--invalid' : 'form-control'}
               required
               value={values.roomId}
@@ -115,6 +116,7 @@ function ReservationForm ({
               ref={registerRef('studentId')}
               id={studentIdInputId}
               name="studentId"
+              autoComplete="off"
               className={errors.studentId ? 'form-control form-control--invalid' : 'form-control'}
               required
               value={values.studentId}
@@ -149,6 +151,7 @@ function ReservationForm ({
               id={dateInputId}
               name="date"
               type="date"
+              autoComplete="off"
               className={errors.date ? 'form-control form-control--invalid' : 'form-control'}
               required
               value={values.date}
@@ -175,6 +178,7 @@ function ReservationForm ({
               ref={registerRef('timeSlot')}
               id={slotInputId}
               name="timeSlot"
+              autoComplete="off"
               className={errors.timeSlot ? 'form-control form-control--invalid' : 'form-control'}
               required
               value={values.timeSlot}
