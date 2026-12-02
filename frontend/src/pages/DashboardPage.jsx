@@ -3,13 +3,19 @@ import { Link } from 'react-router-dom'
 import AlertBanner from '../components/AlertBanner.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import PageHeader from '../components/PageHeader.jsx'
+import { useRole } from '../context/RoleContext.jsx'
 import { useReservations } from '../hooks/useReservations.js'
 import { useRooms } from '../hooks/useRooms.js'
 import { useStudents } from '../hooks/useStudents.js'
 
 function DashboardPage () {
+  const { mode, currentStudent } = useRole()
+  const isStudentMode = mode === 'student'
+
   const { rooms, loading: roomsLoading, error: roomsError } = useRooms()
-  const { students, loading: studentsLoading, error: studentsError } = useStudents()
+  const { students, loading: studentsLoading, error: studentsError } = useStudents({
+    enabled: !isStudentMode
+  })
   const { reservations, loading: reservationsLoading, error: reservationsError } = useReservations()
 
   const roomById = useMemo(
@@ -17,79 +23,66 @@ function DashboardPage () {
     [rooms]
   )
 
-  const studentById = useMemo(
-    () => new Map(students.map((student) => [student._id, student.name])),
-    [students]
-  )
+  const studentById = useMemo(() => {
+    const map = new Map(students.map((student) => [student._id, student.name]))
+    if (currentStudent?._id) {
+      map.set(currentStudent._id, currentStudent.name)
+    }
+    return map
+  }, [students, currentStudent])
+
+  const visibleReservations = useMemo(() => {
+    if (!isStudentMode) return reservations
+    if (!currentStudent?._id) return []
+    return reservations.filter((reservation) => reservation.studentId === currentStudent._id)
+  }, [reservations, isStudentMode, currentStudent])
 
   const recentReservations = useMemo(
-    () => reservations.slice(0, 5),
-    [reservations]
+    () => visibleReservations.slice(0, 5),
+    [visibleReservations]
   )
 
-  const combinedError = roomsError || studentsError || reservationsError
+  const combinedError = roomsError || (!isStudentMode ? studentsError : null) || reservationsError
 
   return (
     <div className="page-stack">
       <PageHeader
-        title="Tableau de bord"
-        subtitle="Vue d'ensemble de la gestion des salles, étudiants et réservations."
+        title="Accueil"
+        subtitle={
+          isStudentMode
+            ? `Bienvenue ${currentStudent?.name || ''} : consultez les salles d'étude et suivez vos réservations.`
+            : 'Vue d\'ensemble de la gestion des salles, étudiants et réservations.'
+        }
       />
 
       {combinedError ? <AlertBanner message={combinedError} /> : null}
 
       <section aria-labelledby="stats-heading">
         <h2 id="stats-heading" className="section-title">Indicateurs clés</h2>
-        <div className="stats-grid">
+        <div className={isStudentMode ? 'stats-grid stats-grid--2' : 'stats-grid'}>
           <div className="stat-card">
             <span className="stat-label">Salles d'étude</span>
             <p className="stat-value">{roomsLoading ? '...' : rooms.length}</p>
             <Link to="/rooms" className="stat-link">Consulter les salles</Link>
           </div>
 
-          <div className="stat-card">
-            <span className="stat-label">Étudiants</span>
-            <p className="stat-value">{studentsLoading ? '...' : students.length}</p>
-            <Link to="/students" className="stat-link">Consulter les étudiants</Link>
-          </div>
+          {!isStudentMode ? (
+            <div className="stat-card">
+              <span className="stat-label">Étudiants</span>
+              <p className="stat-value">{studentsLoading ? '...' : students.length}</p>
+              <Link to="/students" className="stat-link">Consulter les étudiants</Link>
+            </div>
+          ) : null}
 
           <div className="stat-card">
-            <span className="stat-label">Réservations</span>
-            <p className="stat-value">{reservationsLoading ? '...' : reservations.length}</p>
-            <Link to="/reservations" className="stat-link">Consulter les réservations</Link>
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="shortcuts-heading" className="surface-panel">
-        <div className="panel-header">
-          <h2 id="shortcuts-heading" className="panel-title">Accès rapides</h2>
-        </div>
-        <div className="panel-body">
-          <div className="quick-links-grid">
-            <Link to="/availability" className="quick-link-card">
-              <span className="quick-link-title">Vérifier les disponibilités</span>
-              <span className="quick-link-desc">
-                Consulter les créneaux libres par salle et par date.
-              </span>
-            </Link>
-            <Link to="/rooms" className="quick-link-card">
-              <span className="quick-link-title">Catalogue des salles</span>
-              <span className="quick-link-desc">
-                Rechercher une salle par nom ou capacité d'accueil.
-              </span>
-            </Link>
-            <Link to="/students" className="quick-link-card">
-              <span className="quick-link-title">Annuaire des étudiants</span>
-              <span className="quick-link-desc">
-                Filtrer la liste des étudiants inscrits.
-              </span>
-            </Link>
-            <Link to="/reservations" className="quick-link-card">
-              <span className="quick-link-title">Suivi des réservations</span>
-              <span className="quick-link-desc">
-                Visualiser les créneaux réservés par salle et étudiant.
-              </span>
+            <span className="stat-label">
+              {isStudentMode ? 'Mes réservations' : 'Réservations'}
+            </span>
+            <p className="stat-value">
+              {reservationsLoading ? '...' : visibleReservations.length}
+            </p>
+            <Link to="/reservations" className="stat-link">
+              {isStudentMode ? 'Gérer mes réservations' : 'Consulter les réservations'}
             </Link>
           </div>
         </div>
@@ -106,7 +99,11 @@ function DashboardPage () {
           ) : recentReservations.length === 0 ? (
             <EmptyState
               title="Aucune réservation enregistrée"
-              description="Les réservations apparaîtront ici dès leur création."
+              description={
+                isStudentMode
+                  ? 'Vos prochaines réservations apparaîtront ici dès leur création.'
+                  : 'Les réservations apparaîtront ici dès leur création.'
+              }
             />
           ) : (
             <div className="table-wrap">

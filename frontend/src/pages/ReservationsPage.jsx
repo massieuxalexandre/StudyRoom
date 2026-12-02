@@ -7,6 +7,7 @@ import PageHeader from '../components/PageHeader.jsx'
 import ReservationForm from '../components/ReservationForm.jsx'
 import ReservationList from '../components/ReservationList.jsx'
 import ViewToggle from '../components/ViewToggle.jsx'
+import { useRole } from '../context/RoleContext.jsx'
 import { useReservations } from '../hooks/useReservations.js'
 import { useRooms } from '../hooks/useRooms.js'
 import { useStudents } from '../hooks/useStudents.js'
@@ -17,6 +18,9 @@ function ReservationsPage () {
   const location = useLocation()
   const navigate = useNavigate()
   const routePrefill = location.state?.prefill || null
+
+  const { mode, currentStudent } = useRole()
+  const isStudentMode = mode === 'student'
 
   const {
     reservations,
@@ -30,7 +34,7 @@ function ReservationsPage () {
     clearError
   } = useReservations()
   const { rooms } = useRooms()
-  const { students } = useStudents()
+  const { students } = useStudents({ enabled: !isStudentMode })
 
   const [searchTerm, setSearchTerm] = useState('')
   const [roomFilter, setRoomFilter] = useState('')
@@ -60,18 +64,27 @@ function ReservationsPage () {
     [rooms]
   )
 
-  const studentById = useMemo(
-    () => new Map(students.map((student) => [student._id, student.name])),
-    [students]
-  )
+  const studentById = useMemo(() => {
+    const map = new Map(students.map((student) => [student._id, student.name]))
+    if (currentStudent?._id) {
+      map.set(currentStudent._id, currentStudent.name)
+    }
+    return map
+  }, [students, currentStudent])
+
+  const scopedReservations = useMemo(() => {
+    if (!isStudentMode) return reservations
+    if (!currentStudent?._id) return []
+    return reservations.filter((item) => item.studentId === currentStudent._id)
+  }, [reservations, isStudentMode, currentStudent])
 
   const enrichedReservations = useMemo(() => (
-    reservations.map((reservation) => ({
+    scopedReservations.map((reservation) => ({
       ...reservation,
       roomName: roomById.get(reservation.roomId) || reservation.roomId,
       studentName: studentById.get(reservation.studentId) || reservation.studentId
     }))
-  ), [reservations, roomById, studentById])
+  ), [scopedReservations, roomById, studentById])
 
   const filteredReservations = useMemo(() => {
     const query = searchTerm.trim().toLowerCase()
@@ -173,8 +186,12 @@ function ReservationsPage () {
   return (
     <div className="page-stack">
       <PageHeader
-        title="Réservations"
-        subtitle="Consultez, créez et modifiez les réservations par salle, date et créneau horaire."
+        title={isStudentMode ? 'Mes réservations' : 'Réservations'}
+        subtitle={
+          isStudentMode
+            ? 'Consultez, créez et modifiez vos réservations par salle, date et créneau horaire.'
+            : 'Consultez, créez et modifiez les réservations par salle, date et créneau horaire.'
+        }
         actions={(
           <button
             type="button"
@@ -206,6 +223,7 @@ function ReservationsPage () {
           key={editingReservation ? editingReservation._id : prefillKey}
           rooms={rooms}
           students={students}
+          lockedStudent={isStudentMode ? currentStudent : null}
           initialData={editingReservation}
           defaultValues={prefillValues}
           submitting={mutating}
@@ -226,7 +244,7 @@ function ReservationsPage () {
               id="reservation-search"
               type="search"
               className="form-control"
-              placeholder="Salle, étudiant..."
+              placeholder={isStudentMode ? 'Salle, date, créneau...' : 'Salle, étudiant...'}
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
             />
@@ -322,7 +340,9 @@ function ReservationsPage () {
               description={
                 hasFilters
                   ? 'Aucune réservation ne correspond aux filtres sélectionnés.'
-                  : 'Aucune réservation n\'est actuellement enregistrée.'
+                  : isStudentMode
+                    ? 'Vous n\'avez aucune réservation enregistrée pour le moment.'
+                    : 'Aucune réservation n\'est actuellement enregistrée.'
               }
             />
           ) : (

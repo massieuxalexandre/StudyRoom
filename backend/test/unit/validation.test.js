@@ -10,6 +10,7 @@ import {
   validateDateQuery,
   validateRoomPayload,
   validateStudentPayload,
+  validateDeVinciStudentPayload,
   validateReservationPayload,
   validateObjectIdParam
 } from '../../src/utils/validation.js'
@@ -234,5 +235,35 @@ describe('validateObjectIdParam middleware', () => {
     expect(next).not.toHaveBeenCalled()
     expect(res.statusCode).toBe(400)
     expect(res.body).toEqual({ error: true, message: 'Expected a valid ID' })
+  })
+})
+
+describe('validateDeVinciStudentPayload', () => {
+  it('accepts valid @edu.devinci.fr emails and normalizes case and whitespace', () => {
+    expect(validateDeVinciStudentPayload({
+      name: '  Camille Laurent  ',
+      email: '  Camille.Laurent@EDU.DEVINCI.FR  '
+    })).toEqual({
+      valid: true,
+      data: { name: 'Camille Laurent', email: 'camille.laurent@edu.devinci.fr' }
+    })
+  })
+
+  it('rejects non-@edu.devinci.fr emails', () => {
+    expect(validateDeVinciStudentPayload({
+      name: 'Camille',
+      email: 'camille@esilv.fr'
+    })).toEqual({
+      valid: false,
+      message: 'Email must end with @edu.devinci.fr'
+    })
+
+    expect(validateDeVinciStudentPayload({
+      name: 'Camille',
+      email: 'camille@devinci.fr'
+    })).toEqual({
+      valid: false,
+      message: 'Email must end with @edu.devinci.fr'
+    })
   })
 })

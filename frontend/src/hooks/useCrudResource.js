@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { apiRequest } from '../utils/apiClient.js'
 
-export function useCrudResource (basePath) {
+export function useCrudResource (basePath, { enabled = true } = {}) {
   const [reloadTick, setReloadTick] = useState(0)
   const [mutating, setMutating] = useState(false)
   const [state, setState] = useState({
@@ -11,6 +11,8 @@ export function useCrudResource (basePath) {
   })
 
   useEffect(() => {
+    if (!enabled) return undefined
+
     const controller = new AbortController()
 
     apiRequest(basePath, { signal: controller.signal })
@@ -31,7 +33,7 @@ export function useCrudResource (basePath) {
       })
 
     return () => controller.abort()
-  }, [basePath, reloadTick])
+  }, [basePath, enabled, reloadTick])
 
   const reload = useCallback(() => {
     setReloadTick((tick) => tick + 1)
@@ -114,7 +116,7 @@ export function useCrudResource (basePath) {
 
   return {
     items: state.items,
-    loading: state.loadedTick !== reloadTick,
+    loading: enabled && state.loadedTick !== reloadTick,
     mutating,
     error: state.error,
     reload,

@@ -1,14 +1,25 @@
 import { Link, NavLink } from 'react-router-dom'
+import { useRole } from '../context/RoleContext.jsx'
 
-const NAV_ITEMS = [
-  { to: '/', label: 'Tableau de bord', end: true },
+const ADMIN_NAV_ITEMS = [
+  { to: '/', label: 'Accueil', end: true },
   { to: '/rooms', label: 'Salles', end: false },
   { to: '/students', label: 'Étudiants', end: false },
   { to: '/reservations', label: 'Réservations', end: false },
   { to: '/availability', label: 'Disponibilités', end: false }
 ]
 
+const STUDENT_NAV_ITEMS = [
+  { to: '/', label: 'Accueil', end: true },
+  { to: '/rooms', label: 'Salles', end: false },
+  { to: '/reservations', label: 'Réservations', end: false },
+  { to: '/availability', label: 'Disponibilités', end: false }
+]
+
 function Header () {
+  const { mode, setMode, currentStudent, logoutStudent } = useRole()
+  const navItems = mode === 'admin' ? ADMIN_NAV_ITEMS : STUDENT_NAV_ITEMS
+
   return (
     <header className="site-header">
       <div className="site-header-inner">
@@ -20,7 +31,7 @@ function Header () {
 
           <nav className="main-nav" aria-label="Navigation principale">
             <ul className="nav-list">
-              {NAV_ITEMS.map((item) => (
+              {navItems.map((item) => (
                 <li key={item.to} className="nav-item">
                   <NavLink
                     to={item.to}
@@ -35,6 +46,49 @@ function Header () {
               ))}
             </ul>
           </nav>
+        </div>
+
+        <div className="header-right">
+          {mode === 'student' && currentStudent ? (
+            <div className="header-student-info">
+              <span
+                className="header-student-email"
+                title={`${currentStudent.name} (${currentStudent.email})`}
+              >
+                {currentStudent.email}
+              </span>
+              <button
+                type="button"
+                className="btn btn-secondary btn-xs"
+                onClick={logoutStudent}
+                aria-label={`Changer de compte étudiant (${currentStudent.email})`}
+              >
+                Changer
+              </button>
+            </div>
+          ) : null}
+
+          <div className="role-switcher">
+            <span className="role-switcher-label">Vue :</span>
+            <div className="view-toggle" role="group" aria-label="Sélecteur de vue">
+              <button
+                type="button"
+                className={mode === 'student' ? 'view-toggle-btn view-toggle-btn--active' : 'view-toggle-btn'}
+                aria-pressed={mode === 'student'}
+                onClick={() => setMode('student')}
+              >
+                Étudiant
+              </button>
+              <button
+                type="button"
+                className={mode === 'admin' ? 'view-toggle-btn view-toggle-btn--active' : 'view-toggle-btn'}
+                aria-pressed={mode === 'admin'}
+                onClick={() => setMode('admin')}
+              >
+                Admin
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </header>

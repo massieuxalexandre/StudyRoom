@@ -2,6 +2,7 @@ import { TIME_SLOTS } from './apiClient.js'
 
 const DATE_FORMAT_REGEX = /^\d{4}-\d{2}-\d{2}$/
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const DEVINCI_EMAIL_REGEX = /^[^\s@]+@edu\.devinci\.fr$/i
 const INTEGER_REGEX = /^\d+$/
 
 export function isValidCalendarDate (value) {
@@ -68,6 +69,33 @@ export function validateStudentField (field, value) {
   return ''
 }
 
+export function validateDeVinciEmail (value) {
+  const trimmed = typeof value === 'string' ? value.trim() : ''
+  if (trimmed.length < 1 || trimmed.length > 120) {
+    return 'L\'adresse email universitaire doit contenir entre 1 et 120 caractères.'
+  }
+  if (!DEVINCI_EMAIL_REGEX.test(trimmed)) {
+    return 'Veuillez saisir une adresse email universitaire se terminant par @edu.devinci.fr (ex. prenom.nom@edu.devinci.fr).'
+  }
+  return ''
+}
+
+export function validateDeVinciStudentField (field, value) {
+  if (field === 'email') {
+    return validateDeVinciEmail(value)
+  }
+  return validateStudentField(field, value)
+}
+
+export function validateDeVinciStudentForm (values) {
+  const errors = {}
+  for (const field of ['name', 'email']) {
+    const message = validateDeVinciStudentField(field, values[field])
+    if (message) errors[field] = message
+  }
+  return errors
+}
+
 export function validateStudentForm (values) {
   const errors = {}
   for (const field of ['name', 'email']) {
@@ -129,7 +157,15 @@ const KNOWN_API_ERRORS = {
   'Room not found':
     'La salle sélectionnée est introuvable.',
   'Student not found':
-    'L\'étudiant sélectionné est introuvable.'
+    'L\'étudiant sélectionné est introuvable.',
+  'Email must end with @edu.devinci.fr':
+    'Veuillez saisir une adresse email universitaire se terminant par @edu.devinci.fr (ex. prenom.nom@edu.devinci.fr).',
+  'name must contain between 1 and 120 characters':
+    'Le nom complet doit contenir entre 1 et 120 caractères.',
+  'email must contain between 1 and 120 characters':
+    'L\'adresse email doit contenir entre 1 et 120 caractères.',
+  'Invalid email':
+    'Veuillez saisir une adresse email valide.'
 }
 
 export function formatApiErrorMessage (err, fallback = 'Une erreur est survenue.') {

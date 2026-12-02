@@ -128,4 +128,33 @@ describe('Students API (/api/students)', () => {
     expect(found).toHaveLength(1)
     expect(found[0].name).toBe('Alice')
   })
+
+  it('registers or reuses a @edu.devinci.fr student on POST /api/students/register and rejects other domains', async () => {
+    const rejected = await request(app)
+      .post('/api/students/register')
+      .send({ name: 'Bob', email: 'bob@gmail.com' })
+    expect(rejected.status).toBe(400)
+    expect(rejected.body).toEqual({
+      error: true,
+      message: 'Email must end with @edu.devinci.fr'
+    })
+
+    const created = await request(app)
+      .post('/api/students/register')
+      .send({ name: '  Léa Bernard  ', email: 'LEA.BERNARD@EDU.DEVINCI.FR' })
+    expect(created.status).toBe(201)
+    expect(created.body).toMatchObject({
+      name: 'Léa Bernard',
+      email: 'lea.bernard@edu.devinci.fr'
+    })
+
+    const reused = await request(app)
+      .post('/api/students/register')
+      .send({ name: 'Léa Bernard', email: 'lea.bernard@edu.devinci.fr' })
+    expect(reused.status).toBe(200)
+    expect(reused.body._id).toBe(created.body._id)
+
+    const allStudents = await request(app).get('/api/students')
+    expect(allStudents.body).toHaveLength(1)
+  })
 })

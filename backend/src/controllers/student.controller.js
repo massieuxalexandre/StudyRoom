@@ -1,5 +1,5 @@
 import Student from '../models/student.model.js'
-import { validateStudentPayload } from '../utils/validation.js'
+import { validateDeVinciStudentPayload, validateStudentPayload } from '../utils/validation.js'
 
 export async function listStudents (_req, res, next) {
   try {
@@ -17,6 +17,25 @@ export async function getStudentById (req, res, next) {
       return res.status(404).json({ error: true, message: 'Student not found' })
     }
     res.json(student)
+  } catch (err) {
+    next(err)
+  }
+}
+
+export async function registerDeVinciStudent (req, res, next) {
+  try {
+    const result = validateDeVinciStudentPayload(req.body)
+    if (!result.valid) {
+      return res.status(400).json({ error: true, message: result.message })
+    }
+
+    const existing = await Student.findOne().byEmail(result.data.email).lean()
+    if (existing) {
+      return res.status(200).json(existing)
+    }
+
+    const student = await Student.create(result.data)
+    res.status(201).json(student)
   } catch (err) {
     next(err)
   }
