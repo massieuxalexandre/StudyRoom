@@ -12,6 +12,8 @@ import {
   validateStudentPayload,
   validateDeVinciStudentPayload,
   validateReservationPayload,
+  validateJoinReservationPayload,
+  generateGroupCode,
   validateObjectIdParam
 } from '../../src/utils/validation.js'
 
@@ -265,5 +267,67 @@ describe('validateDeVinciStudentPayload', () => {
       valid: false,
       message: 'Email must end with @edu.devinci.fr'
     })
+  })
+})
+
+describe('generateGroupCode and group reservation validators', () => {
+  it('generates alphanumeric uppercase codes of the requested length', () => {
+    const code = generateGroupCode(6)
+    expect(code).toMatch(/^[A-Z0-9]{6}$/)
+  })
+
+  it('parses optional isGroup and groupCode in validateReservationPayload', () => {
+    expect(validateReservationPayload({
+      roomId: VALID_ID_1,
+      studentId: VALID_ID_2,
+      date: '2027-05-12',
+      timeSlot: '14:00',
+      isGroup: true
+    })).toEqual({
+      valid: true,
+      data: {
+        roomId: VALID_ID_1,
+        studentId: VALID_ID_2,
+        date: '2027-05-12',
+        timeSlot: '14:00',
+        isGroup: true
+      }
+    })
+
+    expect(validateReservationPayload({
+      roomId: VALID_ID_1,
+      studentId: VALID_ID_2,
+      date: '2027-05-12',
+      timeSlot: '14:00',
+      isGroup: 'yes'
+    })).toEqual({ valid: false, message: 'isGroup must be a boolean' })
+
+    expect(validateReservationPayload({
+      roomId: VALID_ID_1,
+      studentId: VALID_ID_2,
+      date: '2027-05-12',
+      timeSlot: '14:00',
+      groupCode: ' ab! '
+    })).toEqual({ valid: false, message: 'Invalid groupCode' })
+  })
+
+  it('validates join payloads with studentId and uppercase groupCode', () => {
+    expect(validateJoinReservationPayload({
+      studentId: VALID_ID_1,
+      groupCode: ' k7m4p2 '
+    })).toEqual({
+      valid: true,
+      data: { studentId: VALID_ID_1, groupCode: 'K7M4P2' }
+    })
+
+    expect(validateJoinReservationPayload({
+      studentId: 'bad',
+      groupCode: 'K7M4P2'
+    })).toEqual({ valid: false, message: 'Expected a valid ID' })
+
+    expect(validateJoinReservationPayload({
+      studentId: VALID_ID_1,
+      groupCode: 'a!'
+    })).toEqual({ valid: false, message: 'Invalid groupCode' })
   })
 })

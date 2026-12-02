@@ -9,6 +9,7 @@ import RoomList from '../components/RoomList.jsx'
 import ViewToggle from '../components/ViewToggle.jsx'
 import { useRole } from '../context/RoleContext.jsx'
 import { useRooms } from '../hooks/useRooms.js'
+import { sortRoomsByName } from '../utils/apiClient.js'
 import { formatApiErrorMessage } from '../utils/formValidation.js'
 
 function RoomsPage () {
@@ -43,11 +44,13 @@ function RoomsPage () {
     const query = searchTerm.trim().toLowerCase()
     const capacityLimit = minCapacity ? Number.parseInt(minCapacity, 10) : 0
 
-    return rooms.filter((room) => {
+    const matching = rooms.filter((room) => {
       const matchesName = !query || room.name.toLowerCase().includes(query)
       const matchesCapacity = !capacityLimit || room.capacity >= capacityLimit
       return matchesName && matchesCapacity
     })
+
+    return sortRoomsByName(matching)
   }, [rooms, searchTerm, minCapacity])
 
   const hasFilters = Boolean(searchTerm.trim() || minCapacity)

@@ -1,5 +1,10 @@
 export const TIME_SLOTS = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00']
 
+export function sortRoomsByName (rooms) {
+  if (!Array.isArray(rooms)) return []
+  return [...rooms].sort((a, b) => a.name.localeCompare(b.name, 'fr', { numeric: true }))
+}
+
 export function getTodayDateString () {
   const now = new Date()
   const year = now.getFullYear()

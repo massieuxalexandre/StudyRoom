@@ -4,6 +4,11 @@ const DATE_FORMAT_REGEX = /^\d{4}-\d{2}-\d{2}$/
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const DEVINCI_EMAIL_REGEX = /^[^\s@]+@edu\.devinci\.fr$/i
 const INTEGER_REGEX = /^\d+$/
+const GROUP_CODE_REGEX = /^[A-Z0-9]{4,16}$/
+
+export function normalizeGroupCode (value) {
+  return String(value ?? '').trim().toUpperCase()
+}
 
 export function isValidCalendarDate (value) {
   if (typeof value !== 'string' || !DATE_FORMAT_REGEX.test(value)) {
@@ -147,6 +152,37 @@ export function validateReservationForm (values) {
   return errors
 }
 
+export function validateJoinField (field, value) {
+  if (field === 'groupCode') {
+    const normalized = normalizeGroupCode(value)
+    if (!normalized) {
+      return 'Veuillez saisir un code d\'invitation.'
+    }
+    if (!GROUP_CODE_REGEX.test(normalized)) {
+      return 'Le code d\'invitation doit contenir entre 4 et 16 caractères alphanumériques (ex. K7M4P2).'
+    }
+    return ''
+  }
+
+  if (field === 'studentId') {
+    if (!String(value ?? '').trim()) {
+      return 'Veuillez sélectionner un étudiant.'
+    }
+    return ''
+  }
+
+  return ''
+}
+
+export function validateJoinForm (values) {
+  const errors = {}
+  for (const field of ['groupCode', 'studentId']) {
+    const message = validateJoinField(field, values[field])
+    if (message) errors[field] = message
+  }
+  return errors
+}
+
 const KNOWN_API_ERRORS = {
   'Cancel this room\'s reservations before deleting it':
     'Suppression impossible : annulez d\'abord les réservations associées à cette salle.',
@@ -154,6 +190,16 @@ const KNOWN_API_ERRORS = {
     'Suppression impossible : annulez d\'abord les réservations associées à cet étudiant.',
   'This room is already reserved for this date and time slot':
     'Conflit de réservation : cette salle est déjà réservée pour cette date et ce créneau.',
+  'This room slot is reserved; a valid group code is required to join':
+    'Ce créneau est déjà réservé en groupe : un code d\'invitation valide est requis pour le rejoindre.',
+  'Group reservation not found for this code':
+    'Aucune réservation de groupe trouvée pour ce code d\'invitation.',
+  'Student already has a reservation for this room, date, and time slot':
+    'Cet étudiant possède déjà une réservation pour cette salle, cette date et ce créneau.',
+  'This room has reached its maximum capacity for this time slot':
+    'Cette salle a atteint sa capacité maximale pour ce créneau.',
+  'Invalid groupCode':
+    'Code d\'invitation invalide : utilisez entre 4 et 16 caractères alphanumériques.',
   'Room not found':
     'La salle sélectionnée est introuvable.',
   'Student not found':

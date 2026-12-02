@@ -21,14 +21,29 @@ export async function getRoomAvailability (req, res, next) {
 
     const booked = await Reservation.find()
       .forRoomAndDate(roomId, dateResult.date)
-      .select('timeSlot')
+      .select('timeSlot isGroup')
       .lean()
-    const bookedSlots = new Set(booked.map(item => item.timeSlot))
 
-    res.json(timeSlots.map(timeSlot => ({
-      timeSlot,
-      available: !bookedSlots.has(timeSlot)
-    })))
+    const slotMeta = new Map()
+    for (const item of booked) {
+      const current = slotMeta.get(item.timeSlot) || { count: 0, isGroup: false }
+      current.count += 1
+      if (item.isGroup) {
+        current.isGroup = true
+      }
+      slotMeta.set(item.timeSlot, current)
+    }
+
+    res.json(timeSlots.map(timeSlot => {
+      const info = slotMeta.get(timeSlot)
+      if (!info) {
+        return { timeSlot, available: true }
+      }
+      if (info.isGroup) {
+        return { timeSlot, available: false, isGroup: true, participantCount: info.count }
+      }
+      return { timeSlot, available: false }
+    }))
   } catch (err) {
     next(err)
   }

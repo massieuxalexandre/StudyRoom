@@ -1,9 +1,22 @@
+import crypto from 'node:crypto'
+
 export const timeSlots = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00']
 
 const OBJECT_ID_REGEX = /^[0-9a-fA-F]{24}$/
 const DATE_FORMAT_REGEX = /^\d{4}-\d{2}-\d{2}$/
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const DEVINCI_EMAIL_REGEX = /^[^\s@]+@edu\.devinci\.fr$/
+const GROUP_CODE_REGEX = /^[A-Z0-9]{4,16}$/
+const GROUP_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+
+export function generateGroupCode (length = 6) {
+  const bytes = crypto.randomBytes(length)
+  let code = ''
+  for (let i = 0; i < length; i += 1) {
+    code += GROUP_CODE_ALPHABET[bytes[i] % GROUP_CODE_ALPHABET.length]
+  }
+  return code
+}
 
 export function isValidObjectId (value) {
   return typeof value === 'string' && OBJECT_ID_REGEX.test(value)
@@ -88,9 +101,43 @@ export function validateReservationPayload (body) {
     return { valid: false, message: 'Invalid timeSlot' }
   }
 
+  const data = { roomId, studentId, date: dateResult.date, timeSlot }
+  if (body?.isGroup !== undefined) {
+    if (typeof body.isGroup !== 'boolean') {
+      return { valid: false, message: 'isGroup must be a boolean' }
+    }
+    data.isGroup = body.isGroup
+  }
+
+  if (body?.groupCode !== undefined && body?.groupCode !== null && body?.groupCode !== '') {
+    if (typeof body.groupCode !== 'string') {
+      return { valid: false, message: 'Invalid groupCode' }
+    }
+    const normalizedCode = body.groupCode.trim().toUpperCase()
+    if (!GROUP_CODE_REGEX.test(normalizedCode)) {
+      return { valid: false, message: 'Invalid groupCode' }
+    }
+    data.groupCode = normalizedCode
+    data.isGroup = true
+  }
+
+  return { valid: true, data }
+}
+
+export function validateJoinReservationPayload (body) {
+  const studentId = body?.studentId
+  if (!isValidObjectId(studentId)) {
+    return { valid: false, message: 'Expected a valid ID' }
+  }
+
+  const rawCode = typeof body?.groupCode === 'string' ? body.groupCode.trim().toUpperCase() : ''
+  if (!GROUP_CODE_REGEX.test(rawCode)) {
+    return { valid: false, message: 'Invalid groupCode' }
+  }
+
   return {
     valid: true,
-    data: { roomId, studentId, date: dateResult.date, timeSlot }
+    data: { studentId, groupCode: rawCode }
   }
 }
 

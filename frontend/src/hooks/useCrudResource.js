@@ -63,6 +63,30 @@ export function useCrudResource (basePath, { enabled = true } = {}) {
     }
   }, [basePath])
 
+  const postAndAppend = useCallback(async (subPath, payload) => {
+    setMutating(true)
+    setState((prev) => ({ ...prev, error: null }))
+    try {
+      const created = await apiRequest(`${basePath}${subPath}`, {
+        method: 'POST',
+        body: payload
+      })
+      setState((prev) => ({
+        ...prev,
+        items: [...prev.items, created]
+      }))
+      return created
+    } catch (err) {
+      setState((prev) => ({
+        ...prev,
+        error: err.message || 'Erreur lors de la création'
+      }))
+      throw err
+    } finally {
+      setMutating(false)
+    }
+  }, [basePath])
+
   const updateItem = useCallback(async (id, payload) => {
     setMutating(true)
     setState((prev) => ({ ...prev, error: null }))
@@ -121,6 +145,7 @@ export function useCrudResource (basePath, { enabled = true } = {}) {
     error: state.error,
     reload,
     createItem,
+    postAndAppend,
     updateItem,
     deleteItem,
     clearError

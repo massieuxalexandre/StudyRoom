@@ -5,7 +5,7 @@ import EmptyState from '../components/EmptyState.jsx'
 import PageHeader from '../components/PageHeader.jsx'
 import { useAvailability } from '../hooks/useAvailability.js'
 import { useRooms } from '../hooks/useRooms.js'
-import { getTodayDateString } from '../utils/apiClient.js'
+import { getTodayDateString, sortRoomsByName } from '../utils/apiClient.js'
 
 function AvailabilityPage () {
   const location = useLocation()
@@ -13,6 +13,7 @@ function AvailabilityPage () {
   const routeRoomId = location.state?.roomId || ''
 
   const { rooms, loading: roomsLoading, error: roomsError, reload: reloadRooms } = useRooms()
+  const sortedRooms = useMemo(() => sortRoomsByName(rooms), [rooms])
   const [selectedRoomId, setSelectedRoomId] = useState(() => routeRoomId)
   const [selectedDate, setSelectedDate] = useState(getTodayDateString)
 
@@ -23,15 +24,15 @@ function AvailabilityPage () {
   }, [routeRoomId, location.pathname, navigate])
 
   const activeRoomId = useMemo(() => {
-    if (selectedRoomId && (roomsLoading || rooms.some((room) => room._id === selectedRoomId))) {
+    if (selectedRoomId && (roomsLoading || sortedRooms.some((room) => room._id === selectedRoomId))) {
       return selectedRoomId
     }
-    return rooms[0]?._id || ''
-  }, [rooms, roomsLoading, selectedRoomId])
+    return sortedRooms[0]?._id || ''
+  }, [sortedRooms, roomsLoading, selectedRoomId])
 
   const activeRoom = useMemo(
-    () => rooms.find((room) => room._id === activeRoomId) || null,
-    [rooms, activeRoomId]
+    () => sortedRooms.find((room) => room._id === activeRoomId) || null,
+    [sortedRooms, activeRoomId]
   )
 
   const {
@@ -68,6 +69,14 @@ function AvailabilityPage () {
     })
   }
 
+  function handleJoinGroupSlot () {
+    navigate('/reservations', {
+      state: {
+        openJoin: true
+      }
+    })
+  }
+
   return (
     <div className="page-stack">
       <PageHeader
@@ -85,13 +94,13 @@ function AvailabilityPage () {
               id="availability-room"
               className="form-control"
               value={activeRoomId}
-              disabled={roomsLoading || rooms.length === 0}
+              disabled={roomsLoading || sortedRooms.length === 0}
               onChange={(event) => setSelectedRoomId(event.target.value)}
             >
-              {rooms.length === 0 ? (
+              {sortedRooms.length === 0 ? (
                 <option value="">Aucune salle disponible</option>
               ) : (
-                rooms.map((room) => (
+                sortedRooms.map((room) => (
                   <option key={room._id} value={room._id}>
                     {room.name} ({room.capacity} places)
                   </option>
@@ -146,39 +155,50 @@ function AvailabilityPage () {
             />
           ) : (
             <ul className="slots-grid">
-              {slots.map((slot) => (
-                <li
-                  key={slot.timeSlot}
-                  className={
-                    slot.available
-                      ? 'slot-card slot-card--available'
-                      : 'slot-card slot-card--reserved'
-                  }
-                >
-                  <div className="slot-card-top">
-                    <span className="slot-time">{slot.timeSlot}</span>
-                    <span
-                      className={
-                        slot.available
-                          ? 'badge badge--success'
-                          : 'badge badge--neutral'
-                      }
-                    >
-                      {slot.available ? 'Disponible' : 'Réservé'}
-                    </span>
-                  </div>
-                  {slot.available ? (
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-sm slot-card-action"
-                      onClick={() => handleReserveSlot(slot.timeSlot)}
-                      aria-label={`Réserver ce créneau (${activeRoom?.name || 'salle'} le ${selectedDate} à ${slot.timeSlot})`}
-                    >
-                      Réserver ce créneau
-                    </button>
-                  ) : null}
-                </li>
-              ))}
+              {slots.map((slot) => {
+                const isGroupSlot = !slot.available && Boolean(slot.isGroup)
+                const cardClass = slot.available
+                  ? 'slot-card slot-card--available'
+                  : isGroupSlot
+                    ? 'slot-card slot-card--group'
+                    : 'slot-card slot-card--reserved'
+
+                return (
+                  <li key={slot.timeSlot} className={cardClass}>
+                    <div className="slot-card-top">
+                      <span className="slot-time">{slot.timeSlot}</span>
+                      {slot.available ? (
+                        <span className="badge badge--success">Disponible</span>
+                      ) : isGroupSlot ? (
+                        <span className="badge badge--accent">
+                          Groupe ({slot.participantCount ?? 0}/{activeRoom?.capacity ?? '?'} pl.)
+                        </span>
+                      ) : (
+                        <span className="badge badge--neutral">Réservé</span>
+                      )}
+                    </div>
+                    {slot.available ? (
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm slot-card-action"
+                        onClick={() => handleReserveSlot(slot.timeSlot)}
+                        aria-label={`Réserver ce créneau (${activeRoom?.name || 'salle'} le ${selectedDate} à ${slot.timeSlot})`}
+                      >
+                        Réserver ce créneau
+                      </button>
+                    ) : isGroupSlot ? (
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm slot-card-action"
+                        onClick={handleJoinGroupSlot}
+                        aria-label={`Rejoindre avec un code (${activeRoom?.name || 'salle'} le ${selectedDate} à ${slot.timeSlot})`}
+                      >
+                        Rejoindre avec un code
+                      </button>
+                    ) : null}
+                  </li>
+                )
+              })}
             </ul>
           )}
         </div>
