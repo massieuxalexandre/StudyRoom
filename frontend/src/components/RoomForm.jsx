@@ -57,7 +57,7 @@ function RoomForm ({
     <section className="surface-panel form-panel" aria-labelledby={headingId}>
       <div className="panel-header">
         <h2 id={headingId} className="panel-title">
-          {isEditing ? `Modifier la salle : ${initialData.name}` : 'Nouvelle salle d\'étude'}
+          {isEditing ? `Edit room: ${initialData.name}` : 'New study room'}
         </h2>
       </div>
 
@@ -71,7 +71,7 @@ function RoomForm ({
         <div className="form-grid">
           <div className="form-field">
             <label htmlFor={nameId} className="form-label">
-              Nom de la salle <span className="required-mark" aria-hidden="true">*</span>
+              Room name <span className="required-mark" aria-hidden="true">*</span>
             </label>
             <input
               ref={registerRef('name')}
@@ -80,7 +80,7 @@ function RoomForm ({
               type="text"
               autoComplete="off"
               className={errors.name ? 'form-control form-control--invalid' : 'form-control'}
-              placeholder="Ex. Salle B204"
+              placeholder="e.g. Room B204"
               maxLength={120}
               required
               value={values.name}
@@ -90,7 +90,7 @@ function RoomForm ({
               aria-describedby={errors.name ? `${nameId}-error ${nameId}-help` : `${nameId}-help`}
             />
             <span id={`${nameId}-help`} className="form-hint">
-              Entre 1 et 120 caractères.
+              Between 1 and 120 characters.
             </span>
             {errors.name ? (
               <p id={`${nameId}-error`} className="form-error" role="alert">
@@ -101,7 +101,7 @@ function RoomForm ({
 
           <div className="form-field">
             <label htmlFor={capacityId} className="form-label">
-              Capacité (places) <span className="required-mark" aria-hidden="true">*</span>
+              Capacity (seats) <span className="required-mark" aria-hidden="true">*</span>
             </label>
             <input
               ref={registerRef('capacity')}
@@ -114,7 +114,7 @@ function RoomForm ({
               max={1000}
               step={1}
               className={errors.capacity ? 'form-control form-control--invalid' : 'form-control'}
-              placeholder="Ex. 12"
+              placeholder="e.g. 12"
               required
               value={values.capacity}
               onChange={handleChange}
@@ -123,7 +123,7 @@ function RoomForm ({
               aria-describedby={errors.capacity ? `${capacityId}-error ${capacityId}-help` : `${capacityId}-help`}
             />
             <span id={`${capacityId}-help`} className="form-hint">
-              Nombre entier de 1 à 1000.
+              Integer between 1 and 1000.
             </span>
             {errors.capacity ? (
               <p id={`${capacityId}-error`} className="form-error" role="alert">
@@ -140,7 +140,7 @@ function RoomForm ({
             onClick={onCancel}
             disabled={submitting}
           >
-            Annuler
+            Cancel
           </button>
           <button
             type="submit"
@@ -148,10 +148,10 @@ function RoomForm ({
             disabled={submitting}
           >
             {submitting
-              ? 'Enregistrement...'
+              ? 'Saving...'
               : isEditing
-                ? 'Enregistrer les modifications'
-                : 'Créer la salle'}
+                ? 'Save changes'
+                : 'Create room'}
           </button>
         </div>
       </form>

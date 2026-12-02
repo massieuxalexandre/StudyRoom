@@ -49,9 +49,9 @@ function ResourceList ({
                           className="btn btn-secondary btn-sm"
                           onClick={() => onEdit(item)}
                           disabled={disabled}
-                          aria-label={`Modifier ${label}`}
+                          aria-label={`Edit ${label}`}
                         >
-                          Modifier
+                          Edit
                         </button>
                       ) : null}
                       {onDelete ? (
@@ -60,9 +60,9 @@ function ResourceList ({
                           className="btn btn-danger-outline btn-sm"
                           onClick={() => onDelete(item)}
                           disabled={disabled}
-                          aria-label={`Supprimer ${label}`}
+                          aria-label={`Delete ${label}`}
                         >
-                          Supprimer
+                          Delete
                         </button>
                       ) : null}
                     </div>

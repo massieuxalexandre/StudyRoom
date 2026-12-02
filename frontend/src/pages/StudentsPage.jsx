@@ -49,31 +49,31 @@ function StudentsPage () {
     return (
       <div className="page-stack">
         <PageHeader
-          title="Étudiants"
-          subtitle="Accès réservé à l'administration."
+          title="Students"
+          subtitle="Access restricted to administrators."
         />
 
         <section className="surface-panel" aria-labelledby="students-restricted-heading">
           <div className="panel-header">
             <h2 id="students-restricted-heading" className="panel-title">
-              Annuaire réservé au mode Admin
+              Administration Only
             </h2>
           </div>
           <div className="panel-body">
             <p className="not-found-text">
-              La consultation et la gestion de l'annuaire des étudiants sont réservées à l'administration.
-              Vous pouvez revenir à l'accueil ou basculer vers la vue Admin.
+              Viewing and managing the student directory is restricted to administrators.
+              You can return to Home or switch to Admin view.
             </p>
             <div className="restricted-panel-actions">
               <Link to="/" className="btn btn-primary">
-                Retour à l'accueil
+                Back to Home
               </Link>
               <button
                 type="button"
                 className="btn btn-secondary"
                 onClick={() => setMode('admin')}
               >
-                Passer en mode Admin
+                Switch to Admin mode
               </button>
             </div>
           </div>
@@ -113,10 +113,10 @@ function StudentsPage () {
     try {
       if (editingStudent) {
         await updateStudent(editingStudent._id, payload)
-        setStatusMessage(`Le profil de « ${payload.name} » a été modifié.`)
+        setStatusMessage(`Profile for "${payload.name}" has been updated.`)
       } else {
         await createStudent(payload)
-        setStatusMessage(`L'étudiant « ${payload.name} » a été ajouté.`)
+        setStatusMessage(`Student "${payload.name}" has been added.`)
       }
       handleCloseForm()
     } catch (err) {
@@ -136,7 +136,7 @@ function StudentsPage () {
         handleCloseForm()
       }
       setDeletingStudent(null)
-      setStatusMessage(`L'étudiant « ${targetStudent.name} » a été supprimé.`)
+      setStatusMessage(`Student "${targetStudent.name}" has been deleted.`)
     } catch (err) {
       setDeletingStudent(null)
       setActionError(formatApiErrorMessage(err))
@@ -147,15 +147,15 @@ function StudentsPage () {
   return (
     <div className="page-stack">
       <PageHeader
-        title="Étudiants"
-        subtitle="Consultez et gérez l'annuaire des étudiants autorisés à réserver une salle."
+        title="Students"
+        subtitle="Browse and manage the directory of students authorized to reserve a room."
         actions={(
           <button
             type="button"
             className="btn btn-primary"
             onClick={handleOpenCreate}
           >
-            + Ajouter un étudiant
+            + Add student
           </button>
         )}
       />
@@ -191,13 +191,13 @@ function StudentsPage () {
         <div className="filter-grid">
           <div className="form-field">
             <label htmlFor="student-search" className="form-label">
-              Rechercher un étudiant
+              Search students
             </label>
             <input
               id="student-search"
               type="search"
               className="form-control"
-              placeholder="Nom ou adresse email..."
+              placeholder="Name or email address..."
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
             />
@@ -210,7 +210,7 @@ function StudentsPage () {
                 className="btn btn-secondary"
                 onClick={() => setSearchTerm('')}
               >
-                Réinitialiser
+                Reset
               </button>
             </div>
           ) : null}
@@ -228,20 +228,20 @@ function StudentsPage () {
       <section aria-labelledby="students-results-heading" className="surface-panel">
         <div className="panel-header">
           <h2 id="students-results-heading" className="panel-title">
-            Résultats ({filteredStudents.length})
+            Results ({filteredStudents.length})
           </h2>
         </div>
 
         <div className="panel-body">
           {loading ? (
-            <p className="loading-text">Chargement des étudiants...</p>
+            <p className="loading-text">Loading students...</p>
           ) : filteredStudents.length === 0 ? (
             <EmptyState
-              title="Aucun étudiant trouvé"
+              title="No students found"
               description={
                 hasFilters
-                  ? 'Aucun profil ne correspond à votre recherche.'
-                  : 'Aucun étudiant n\'est actuellement enregistré.'
+                  ? 'No profile matches your search.'
+                  : 'No students are currently registered.'
               }
             />
           ) : (
@@ -257,10 +257,10 @@ function StudentsPage () {
 
       <ConfirmDialog
         isOpen={Boolean(deletingStudent)}
-        title="Supprimer cet étudiant ?"
+        title="Delete this student?"
         message={
           deletingStudent
-            ? `Voulez-vous vraiment supprimer le profil de « ${deletingStudent.name} » (${deletingStudent.email}) ? Cette action est irréversible.`
+            ? `Are you sure you want to delete the profile of "${deletingStudent.name}" (${deletingStudent.email})? This action cannot be undone.`
             : ''
         }
         loading={mutating}

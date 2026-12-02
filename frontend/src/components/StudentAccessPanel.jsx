@@ -60,10 +60,10 @@ function StudentAccessPanel ({ onRegister, onSwitchToAdmin }) {
         <div className="panel-header access-panel-header">
           <div>
             <h1 id={headingId} className="access-panel-title">
-              Espace Étudiant : Connexion sans mot de passe
+              Student Portal: Passwordless Sign-In
             </h1>
             <p className="access-panel-subtitle">
-              Identifiez-vous avec votre nom complet et votre adresse universitaire De Vinci pour consulter les salles et gérer vos réservations.
+              Sign in with your full name and De Vinci university email to browse study rooms and manage your reservations.
             </p>
           </div>
         </div>
@@ -82,7 +82,7 @@ function StudentAccessPanel ({ onRegister, onSwitchToAdmin }) {
 
           <div className="form-field">
             <label htmlFor={nameInputId} className="form-label">
-              Nom complet <span className="required-mark" aria-hidden="true">*</span>
+              Full name <span className="required-mark" aria-hidden="true">*</span>
             </label>
             <input
               ref={registerRef('name')}
@@ -92,7 +92,7 @@ function StudentAccessPanel ({ onRegister, onSwitchToAdmin }) {
               autoComplete="name"
               enterKeyHint="next"
               className={errors.name ? 'form-control form-control--invalid' : 'form-control'}
-              placeholder="Ex. Camille Laurent"
+              placeholder="e.g. Camille Laurent"
               maxLength={120}
               required
               value={values.name}
@@ -102,7 +102,7 @@ function StudentAccessPanel ({ onRegister, onSwitchToAdmin }) {
               aria-describedby={errors.name ? `${nameInputId}-error ${nameInputId}-help` : `${nameInputId}-help`}
             />
             <span id={`${nameInputId}-help`} className="form-hint">
-              Entre 1 et 120 caractères.
+              Between 1 and 120 characters.
             </span>
             {errors.name ? (
               <p id={`${nameInputId}-error`} className="form-error" role="alert">
@@ -113,7 +113,7 @@ function StudentAccessPanel ({ onRegister, onSwitchToAdmin }) {
 
           <div className="form-field">
             <label htmlFor={emailInputId} className="form-label">
-              Adresse email universitaire <span className="required-mark" aria-hidden="true">*</span>
+              University email <span className="required-mark" aria-hidden="true">*</span>
             </label>
             <input
               ref={registerRef('email')}
@@ -126,7 +126,7 @@ function StudentAccessPanel ({ onRegister, onSwitchToAdmin }) {
               spellCheck={false}
               enterKeyHint="done"
               className={errors.email ? 'form-control form-control--invalid' : 'form-control'}
-              placeholder="Ex. prenom.nom@edu.devinci.fr"
+              placeholder="e.g. firstname.lastname@edu.devinci.fr"
               maxLength={120}
               required
               value={values.email}
@@ -136,7 +136,7 @@ function StudentAccessPanel ({ onRegister, onSwitchToAdmin }) {
               aria-describedby={errors.email ? `${emailInputId}-error ${emailInputId}-help` : `${emailInputId}-help`}
             />
             <span id={`${emailInputId}-help`} className="form-hint">
-              Adresse se terminant obligatoirement par @edu.devinci.fr (ex. prenom.nom@edu.devinci.fr).
+              Must end with @edu.devinci.fr (e.g. firstname.lastname@edu.devinci.fr).
             </span>
             {errors.email ? (
               <p id={`${emailInputId}-error`} className="form-error" role="alert">
@@ -151,18 +151,18 @@ function StudentAccessPanel ({ onRegister, onSwitchToAdmin }) {
               className="btn btn-primary access-submit-btn"
               disabled={submitting}
             >
-              {submitting ? 'Connexion en cours...' : 'Accéder à mon espace'}
+              {submitting ? 'Signing in...' : 'Enter my space'}
             </button>
           </div>
 
           <p className="access-panel-note">
-            Vous gérez les salles ou l'annuaire ? Vous pouvez basculer vers le mode Admin depuis le sélecteur en haut à droite{' '}
+            Managing rooms or the directory? You can switch to Admin mode from the top-right toggle{' '}
             <button
               type="button"
               className="text-link-button"
               onClick={onSwitchToAdmin}
             >
-              (passer en mode Admin)
+              (switch to Admin mode)
             </button>
             .
           </p>

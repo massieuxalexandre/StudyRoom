@@ -28,7 +28,7 @@ export function useCrudResource (basePath, { enabled = true } = {}) {
         setState((prev) => ({
           ...prev,
           loadedTick: reloadTick,
-          error: err.message || 'Erreur lors du chargement des données'
+          error: err.message || 'Failed to load data'
         }))
       })
 
@@ -55,7 +55,7 @@ export function useCrudResource (basePath, { enabled = true } = {}) {
     } catch (err) {
       setState((prev) => ({
         ...prev,
-        error: err.message || 'Erreur lors de la création'
+        error: err.message || 'Failed to create item'
       }))
       throw err
     } finally {
@@ -79,7 +79,7 @@ export function useCrudResource (basePath, { enabled = true } = {}) {
     } catch (err) {
       setState((prev) => ({
         ...prev,
-        error: err.message || 'Erreur lors de la création'
+        error: err.message || 'Failed to create item'
       }))
       throw err
     } finally {
@@ -103,7 +103,7 @@ export function useCrudResource (basePath, { enabled = true } = {}) {
     } catch (err) {
       setState((prev) => ({
         ...prev,
-        error: err.message || 'Erreur lors de la modification'
+        error: err.message || 'Failed to update item'
       }))
       throw err
     } finally {
@@ -126,7 +126,7 @@ export function useCrudResource (basePath, { enabled = true } = {}) {
     } catch (err) {
       setState((prev) => ({
         ...prev,
-        error: err.message || 'Erreur lors de la suppression'
+        error: err.message || 'Failed to delete item'
       }))
       throw err
     } finally {

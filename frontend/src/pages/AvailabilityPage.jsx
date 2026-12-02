@@ -80,15 +80,15 @@ function AvailabilityPage () {
   return (
     <div className="page-stack">
       <PageHeader
-        title="Disponibilités des salles"
-        subtitle="Sélectionnez une salle et une date pour consulter les créneaux horaires libres."
+        title="Room availability"
+        subtitle="Select a room and a date to view available time slots."
       />
 
       <div className="filter-panel">
         <div className="filter-grid">
           <div className="form-field">
             <label htmlFor="availability-room" className="form-label">
-              Salle d'étude
+              Study room
             </label>
             <select
               id="availability-room"
@@ -98,11 +98,11 @@ function AvailabilityPage () {
               onChange={(event) => setSelectedRoomId(event.target.value)}
             >
               {sortedRooms.length === 0 ? (
-                <option value="">Aucune salle disponible</option>
+                <option value="">No room available</option>
               ) : (
                 sortedRooms.map((room) => (
                   <option key={room._id} value={room._id}>
-                    {room.name} ({room.capacity} places)
+                    {room.name} ({room.capacity} {room.capacity > 1 ? 'seats' : 'seat'})
                   </option>
                 ))
               )}
@@ -130,28 +130,28 @@ function AvailabilityPage () {
         <div className="panel-header">
           <div>
             <h2 id="availability-results-heading" className="panel-title">
-              {activeRoom ? `${activeRoom.name} : créneaux du ${selectedDate}` : 'Créneaux horaires'}
+              {activeRoom ? `${activeRoom.name}: time slots for ${selectedDate}` : 'Time slots'}
             </h2>
           </div>
           {slots.length > 0 ? (
             <span className="panel-count-text">
-              {availableCount} disponible{availableCount > 1 ? 's' : ''} / {slots.length}
+              {availableCount} available / {slots.length}
             </span>
           ) : null}
         </div>
 
         <div className="panel-body">
           {roomsLoading || slotsLoading ? (
-            <p className="loading-text">Chargement des disponibilités...</p>
+            <p className="loading-text">Loading availability...</p>
           ) : !activeRoomId ? (
             <EmptyState
-              title="Aucune salle sélectionnée"
-              description="Ajoutez ou sélectionnez une salle pour afficher ses disponibilités."
+              title="No room selected"
+              description="Add or select a room to view its availability."
             />
           ) : slots.length === 0 ? (
             <EmptyState
-              title="Aucun créneau affiché"
-              description="Vérifiez la date sélectionnée ou réessayez."
+              title="No time slots displayed"
+              description="Check the selected date or try again."
             />
           ) : (
             <ul className="slots-grid">
@@ -168,13 +168,13 @@ function AvailabilityPage () {
                     <div className="slot-card-top">
                       <span className="slot-time">{slot.timeSlot}</span>
                       {slot.available ? (
-                        <span className="slot-status slot-status--available">Disponible</span>
+                        <span className="slot-status slot-status--available">Available</span>
                       ) : isGroupSlot ? (
                         <span className="slot-status slot-status--group">
-                          Groupe ({slot.participantCount ?? 0}/{activeRoom?.capacity ?? '?'} pl.)
+                          Group ({slot.participantCount ?? 0}/{activeRoom?.capacity ?? '?'} seats)
                         </span>
                       ) : (
-                        <span className="slot-status slot-status--reserved">Réservé</span>
+                        <span className="slot-status slot-status--reserved">Booked</span>
                       )}
                     </div>
                     {slot.available ? (
@@ -182,18 +182,18 @@ function AvailabilityPage () {
                         type="button"
                         className="btn btn-primary btn-sm slot-card-action"
                         onClick={() => handleReserveSlot(slot.timeSlot)}
-                        aria-label={`Réserver ce créneau (${activeRoom?.name || 'salle'} le ${selectedDate} à ${slot.timeSlot})`}
+                        aria-label={`Reserve this slot (${activeRoom?.name || 'room'} on ${selectedDate} at ${slot.timeSlot})`}
                       >
-                        Réserver ce créneau
+                        Reserve this slot
                       </button>
                     ) : isGroupSlot ? (
                       <button
                         type="button"
                         className="btn btn-secondary btn-sm slot-card-action"
                         onClick={handleJoinGroupSlot}
-                        aria-label={`Rejoindre avec un code (${activeRoom?.name || 'salle'} le ${selectedDate} à ${slot.timeSlot})`}
+                        aria-label={`Join with a code (${activeRoom?.name || 'room'} on ${selectedDate} at ${slot.timeSlot})`}
                       >
-                        Rejoindre avec un code
+                        Join with a code
                       </button>
                     ) : null}
                   </li>

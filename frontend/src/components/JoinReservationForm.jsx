@@ -51,7 +51,7 @@ function JoinReservationForm ({
     <section className="surface-panel form-panel" aria-labelledby={headingId}>
       <div className="panel-header">
         <h2 id={headingId} className="panel-title">
-          Rejoindre une réservation de groupe
+          Join a group reservation
         </h2>
       </div>
 
@@ -65,7 +65,7 @@ function JoinReservationForm ({
         <div className="form-grid">
           <div className="form-field">
             <label htmlFor={codeInputId} className="form-label">
-              Code d'invitation <span className="required-mark" aria-hidden="true">*</span>
+              Invite code <span className="required-mark" aria-hidden="true">*</span>
             </label>
             <input
               ref={registerRef('groupCode')}
@@ -81,7 +81,7 @@ function JoinReservationForm ({
                   ? 'form-control form-control--code form-control--invalid'
                   : 'form-control form-control--code'
               }
-              placeholder="Ex. K7M4P2"
+              placeholder="e.g. K7M4P2"
               required
               value={values.groupCode}
               onChange={handleChange}
@@ -90,7 +90,7 @@ function JoinReservationForm ({
               aria-describedby={errors.groupCode ? `${codeInputId}-error ${codeInputId}-help` : `${codeInputId}-help`}
             />
             <span id={`${codeInputId}-help`} className="form-hint">
-              Code de 4 à 16 caractères alphanumériques partagé par l'organisateur.
+              4 to 16 alphanumeric characters shared by the organizer.
             </span>
             {errors.groupCode ? (
               <p id={`${codeInputId}-error`} className="form-error" role="alert">
@@ -101,7 +101,7 @@ function JoinReservationForm ({
 
           <div className="form-field">
             <label htmlFor={studentIdInputId} className="form-label">
-              Étudiant <span className="required-mark" aria-hidden="true">*</span>
+              Student <span className="required-mark" aria-hidden="true">*</span>
             </label>
             {lockedStudent ? (
               <>
@@ -115,7 +115,7 @@ function JoinReservationForm ({
                   aria-describedby={`${studentIdInputId}-help`}
                 />
                 <span id={`${studentIdInputId}-help`} className="form-hint">
-                  Inscription enregistrée pour votre compte étudiant.
+                  Registration recorded for your student account.
                 </span>
               </>
             ) : (
@@ -133,7 +133,7 @@ function JoinReservationForm ({
                   aria-invalid={errors.studentId ? 'true' : undefined}
                   aria-describedby={errors.studentId ? `${studentIdInputId}-error ${studentIdInputId}-help` : `${studentIdInputId}-help`}
                 >
-                  <option value="">Sélectionner un étudiant...</option>
+                  <option value="">Select a student...</option>
                   {students.map((student) => (
                     <option key={student._id} value={student._id}>
                       {student.name} ({student.email})
@@ -141,7 +141,7 @@ function JoinReservationForm ({
                   ))}
                 </select>
                 <span id={`${studentIdInputId}-help`} className="form-hint">
-                  Étudiant qui rejoint la séance de groupe.
+                  Student joining the group session.
                 </span>
                 {errors.studentId ? (
                   <p id={`${studentIdInputId}-error`} className="form-error" role="alert">
@@ -160,14 +160,14 @@ function JoinReservationForm ({
             onClick={onCancel}
             disabled={submitting}
           >
-            Annuler
+            Cancel
           </button>
           <button
             type="submit"
             className="btn btn-primary"
             disabled={submitting}
           >
-            {submitting ? 'Connexion...' : 'Rejoindre la réservation'}
+            {submitting ? 'Joining...' : 'Join reservation'}
           </button>
         </div>
       </form>

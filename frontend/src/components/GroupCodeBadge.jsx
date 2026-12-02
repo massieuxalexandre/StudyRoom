@@ -35,15 +35,15 @@ function GroupCodeBadge ({ groupCode, showCopy = true }) {
   const isFailed = copyState.status === 'failed'
   const suffix = copyState.tick ? '\u00A0' : ''
   const statusText = isCopied
-    ? `Code ${groupCode} copié${suffix}`
+    ? `Code ${groupCode} copied${suffix}`
     : isFailed
-      ? `Impossible de copier le code${suffix}`
+      ? `Failed to copy code${suffix}`
       : ''
 
   return (
     <span className="group-code-badge-wrap">
       <span className="group-code-text">
-        Groupe · Code : <code className="group-code-value">{groupCode}</code>
+        Group · Code: <code className="group-code-value">{groupCode}</code>
       </span>
       {showCopy ? (
         <>
@@ -56,7 +56,7 @@ function GroupCodeBadge ({ groupCode, showCopy = true }) {
             }
             onClick={handleCopy}
           >
-            {isCopied ? 'Copié !' : isFailed ? 'Échec' : 'Copier'}
+            {isCopied ? 'Copied!' : isFailed ? 'Failed' : 'Copy'}
           </button>
           <span className="visually-hidden" role="status">
             {statusText}

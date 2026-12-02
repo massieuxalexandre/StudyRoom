@@ -22,7 +22,7 @@ export function validateRoomField (field, value) {
   if (field === 'name') {
     const trimmed = typeof value === 'string' ? value.trim() : ''
     if (trimmed.length < 1 || trimmed.length > 120) {
-      return 'Le nom de la salle doit contenir entre 1 et 120 caractères.'
+      return 'Room name must contain between 1 and 120 characters.'
     }
     return ''
   }
@@ -30,11 +30,11 @@ export function validateRoomField (field, value) {
   if (field === 'capacity') {
     const raw = String(value ?? '').trim()
     if (!raw || !INTEGER_REGEX.test(raw)) {
-      return 'La capacité doit être un nombre entier entre 1 et 1000.'
+      return 'Capacity must be an integer between 1 and 1000.'
     }
     const parsed = Number.parseInt(raw, 10)
     if (!Number.isInteger(parsed) || parsed < 1 || parsed > 1000) {
-      return 'La capacité doit être comprise entre 1 et 1000 places.'
+      return 'Capacity must be between 1 and 1000 seats.'
     }
     return ''
   }
@@ -55,7 +55,7 @@ export function validateStudentField (field, value) {
   if (field === 'name') {
     const trimmed = typeof value === 'string' ? value.trim() : ''
     if (trimmed.length < 1 || trimmed.length > 120) {
-      return 'Le nom de l\'étudiant doit contenir entre 1 et 120 caractères.'
+      return 'Student name must contain between 1 and 120 characters.'
     }
     return ''
   }
@@ -63,10 +63,10 @@ export function validateStudentField (field, value) {
   if (field === 'email') {
     const trimmed = typeof value === 'string' ? value.trim() : ''
     if (trimmed.length < 1 || trimmed.length > 120) {
-      return 'L\'adresse email doit contenir entre 1 et 120 caractères.'
+      return 'Email address must contain between 1 and 120 characters.'
     }
     if (!EMAIL_REGEX.test(trimmed)) {
-      return 'Veuillez saisir une adresse email valide (ex. nom@edu.devinci.fr).'
+      return 'Please enter a valid email address (e.g. name@edu.devinci.fr).'
     }
     return ''
   }
@@ -77,10 +77,10 @@ export function validateStudentField (field, value) {
 export function validateDeVinciEmail (value) {
   const trimmed = typeof value === 'string' ? value.trim() : ''
   if (trimmed.length < 1 || trimmed.length > 120) {
-    return 'L\'adresse email universitaire doit contenir entre 1 et 120 caractères.'
+    return 'University email must contain between 1 and 120 characters.'
   }
   if (!DEVINCI_EMAIL_REGEX.test(trimmed)) {
-    return 'Veuillez saisir une adresse email universitaire se terminant par @edu.devinci.fr (ex. prenom.nom@edu.devinci.fr).'
+    return 'Please enter a university email ending with @edu.devinci.fr (e.g. firstname.lastname@edu.devinci.fr).'
   }
   return ''
 }
@@ -113,14 +113,14 @@ export function validateStudentForm (values) {
 export function validateReservationField (field, value) {
   if (field === 'roomId') {
     if (!String(value ?? '').trim()) {
-      return 'Veuillez sélectionner une salle.'
+      return 'Please select a room.'
     }
     return ''
   }
 
   if (field === 'studentId') {
     if (!String(value ?? '').trim()) {
-      return 'Veuillez sélectionner un étudiant.'
+      return 'Please select a student.'
     }
     return ''
   }
@@ -128,14 +128,14 @@ export function validateReservationField (field, value) {
   if (field === 'date') {
     const raw = String(value ?? '').trim()
     if (!DATE_FORMAT_REGEX.test(raw) || !isValidCalendarDate(raw)) {
-      return 'Veuillez saisir une date calendaire valide au format AAAA-MM-JJ.'
+      return 'Please enter a valid calendar date in YYYY-MM-DD format.'
     }
     return ''
   }
 
   if (field === 'timeSlot') {
     if (!TIME_SLOTS.includes(value)) {
-      return 'Veuillez sélectionner un créneau horaire valide.'
+      return 'Please select a valid time slot.'
     }
     return ''
   }
@@ -156,17 +156,17 @@ export function validateJoinField (field, value) {
   if (field === 'groupCode') {
     const normalized = normalizeGroupCode(value)
     if (!normalized) {
-      return 'Veuillez saisir un code d\'invitation.'
+      return 'Please enter an invite code.'
     }
     if (!GROUP_CODE_REGEX.test(normalized)) {
-      return 'Le code d\'invitation doit contenir entre 4 et 16 caractères alphanumériques (ex. K7M4P2).'
+      return 'Invite code must contain between 4 and 16 alphanumeric characters (e.g. K7M4P2).'
     }
     return ''
   }
 
   if (field === 'studentId') {
     if (!String(value ?? '').trim()) {
-      return 'Veuillez sélectionner un étudiant.'
+      return 'Please select a student.'
     }
     return ''
   }
@@ -185,36 +185,36 @@ export function validateJoinForm (values) {
 
 const KNOWN_API_ERRORS = {
   'Cancel this room\'s reservations before deleting it':
-    'Suppression impossible : annulez d\'abord les réservations associées à cette salle.',
+    'Cannot delete: cancel this room\'s reservations first.',
   'Cancel this student\'s reservations before deleting them':
-    'Suppression impossible : annulez d\'abord les réservations associées à cet étudiant.',
+    'Cannot delete: cancel this student\'s reservations first.',
   'This room is already reserved for this date and time slot':
-    'Conflit de réservation : cette salle est déjà réservée pour cette date et ce créneau.',
+    'Booking conflict: this room is already reserved for this date and time slot.',
   'This room slot is reserved; a valid group code is required to join':
-    'Ce créneau est déjà réservé en groupe : un code d\'invitation valide est requis pour le rejoindre.',
+    'This slot is already reserved for a group: a valid invite code is required to join.',
   'Group reservation not found for this code':
-    'Aucune réservation de groupe trouvée pour ce code d\'invitation.',
+    'No group reservation found for this invite code.',
   'Student already has a reservation for this room, date, and time slot':
-    'Cet étudiant possède déjà une réservation pour cette salle, cette date et ce créneau.',
+    'This student already has a reservation for this room, date, and time slot.',
   'This room has reached its maximum capacity for this time slot':
-    'Cette salle a atteint sa capacité maximale pour ce créneau.',
+    'This room has reached its maximum capacity for this time slot.',
   'Invalid groupCode':
-    'Code d\'invitation invalide : utilisez entre 4 et 16 caractères alphanumériques.',
+    'Invalid invite code: use between 4 and 16 alphanumeric characters.',
   'Room not found':
-    'La salle sélectionnée est introuvable.',
+    'The selected room could not be found.',
   'Student not found':
-    'L\'étudiant sélectionné est introuvable.',
+    'The selected student could not be found.',
   'Email must end with @edu.devinci.fr':
-    'Veuillez saisir une adresse email universitaire se terminant par @edu.devinci.fr (ex. prenom.nom@edu.devinci.fr).',
+    'Please enter a university email ending with @edu.devinci.fr (e.g. firstname.lastname@edu.devinci.fr).',
   'name must contain between 1 and 120 characters':
-    'Le nom complet doit contenir entre 1 et 120 caractères.',
+    'Full name must contain between 1 and 120 characters.',
   'email must contain between 1 and 120 characters':
-    'L\'adresse email doit contenir entre 1 et 120 caractères.',
+    'Email address must contain between 1 and 120 characters.',
   'Invalid email':
-    'Veuillez saisir une adresse email valide.'
+    'Please enter a valid email address.'
 }
 
-export function formatApiErrorMessage (err, fallback = 'Une erreur est survenue.') {
+export function formatApiErrorMessage (err, fallback = 'An error occurred.') {
   const rawMessage = err?.message || ''
   if (KNOWN_API_ERRORS[rawMessage]) {
     return KNOWN_API_ERRORS[rawMessage]

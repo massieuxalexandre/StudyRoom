@@ -53,7 +53,7 @@ function StudentForm ({
     <section className="surface-panel form-panel" aria-labelledby={headingId}>
       <div className="panel-header">
         <h2 id={headingId} className="panel-title">
-          {isEditing ? `Modifier l'étudiant : ${initialData.name}` : 'Nouvel étudiant'}
+          {isEditing ? `Edit student: ${initialData.name}` : 'New student'}
         </h2>
       </div>
 
@@ -67,7 +67,7 @@ function StudentForm ({
         <div className="form-grid">
           <div className="form-field">
             <label htmlFor={nameId} className="form-label">
-              Nom complet <span className="required-mark" aria-hidden="true">*</span>
+              Full name <span className="required-mark" aria-hidden="true">*</span>
             </label>
             <input
               ref={registerRef('name')}
@@ -76,7 +76,7 @@ function StudentForm ({
               type="text"
               autoComplete="name"
               className={errors.name ? 'form-control form-control--invalid' : 'form-control'}
-              placeholder="Ex. Camille Laurent"
+              placeholder="e.g. Camille Laurent"
               maxLength={120}
               required
               value={values.name}
@@ -86,7 +86,7 @@ function StudentForm ({
               aria-describedby={errors.name ? `${nameId}-error ${nameId}-help` : `${nameId}-help`}
             />
             <span id={`${nameId}-help`} className="form-hint">
-              Entre 1 et 120 caractères.
+              Between 1 and 120 characters.
             </span>
             {errors.name ? (
               <p id={`${nameId}-error`} className="form-error" role="alert">
@@ -97,7 +97,7 @@ function StudentForm ({
 
           <div className="form-field">
             <label htmlFor={emailId} className="form-label">
-              Adresse email <span className="required-mark" aria-hidden="true">*</span>
+              Email address <span className="required-mark" aria-hidden="true">*</span>
             </label>
             <input
               ref={registerRef('email')}
@@ -109,7 +109,7 @@ function StudentForm ({
               autoCorrect="off"
               spellCheck={false}
               className={errors.email ? 'form-control form-control--invalid' : 'form-control'}
-              placeholder="Ex. camille.laurent@edu.devinci.fr"
+              placeholder="e.g. camille.laurent@edu.devinci.fr"
               maxLength={120}
               required
               value={values.email}
@@ -119,7 +119,7 @@ function StudentForm ({
               aria-describedby={errors.email ? `${emailId}-error ${emailId}-help` : `${emailId}-help`}
             />
             <span id={`${emailId}-help`} className="form-hint">
-              Format email valide, normalisé en minuscules (max. 120 caractères).
+              Valid email format, normalized to lowercase (max. 120 characters).
             </span>
             {errors.email ? (
               <p id={`${emailId}-error`} className="form-error" role="alert">
@@ -136,7 +136,7 @@ function StudentForm ({
             onClick={onCancel}
             disabled={submitting}
           >
-            Annuler
+            Cancel
           </button>
           <button
             type="submit"
@@ -144,10 +144,10 @@ function StudentForm ({
             disabled={submitting}
           >
             {submitting
-              ? 'Enregistrement...'
+              ? 'Saving...'
               : isEditing
-                ? 'Enregistrer les modifications'
-                : 'Ajouter l\'étudiant'}
+                ? 'Save changes'
+                : 'Add student'}
           </button>
         </div>
       </form>

@@ -34,7 +34,7 @@ export function useAvailability (roomId, date) {
         setState({
           loadedKey: requestKey,
           slots: [],
-          error: err.message || 'Erreur lors du chargement des disponibilités'
+          error: err.message || 'Failed to load availability'
         })
       })
 

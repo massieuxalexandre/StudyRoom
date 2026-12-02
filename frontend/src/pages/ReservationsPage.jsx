@@ -169,28 +169,28 @@ function ReservationsPage () {
 
   async function handleFormSubmit (payload) {
     setFormError('')
-    const roomLabel = roomById.get(payload.roomId) || 'la salle'
+    const roomLabel = roomById.get(payload.roomId) || 'the room'
     try {
       if (editingReservation) {
         const updated = await updateReservation(editingReservation._id, payload)
         if (updated?.isGroup && updated?.groupCode) {
           setStatusMessage(
-            `La réservation de groupe de « ${roomLabel} » le ${updated.date} à ${updated.timeSlot} a été modifiée. Code à partager : ${updated.groupCode}`
+            `Group reservation for "${roomLabel}" on ${updated.date} at ${updated.timeSlot} has been updated. Share code: ${updated.groupCode}`
           )
         } else {
           setStatusMessage(
-            `La réservation de « ${roomLabel} » le ${payload.date} à ${payload.timeSlot} a été modifiée.`
+            `Reservation for "${roomLabel}" on ${payload.date} at ${payload.timeSlot} has been updated.`
           )
         }
       } else {
         const created = await createReservation(payload)
         if (created?.isGroup && created?.groupCode) {
           setStatusMessage(
-            `Réservation de groupe créée pour « ${roomLabel} » le ${created.date} à ${created.timeSlot}. Code à partager : ${created.groupCode}`
+            `Group reservation created for "${roomLabel}" on ${created.date} at ${created.timeSlot}. Share code: ${created.groupCode}`
           )
         } else {
           setStatusMessage(
-            `La réservation de « ${roomLabel} » le ${payload.date} à ${payload.timeSlot} a été créée.`
+            `Reservation for "${roomLabel}" on ${payload.date} at ${payload.timeSlot} has been created.`
           )
         }
       }
@@ -205,9 +205,9 @@ function ReservationsPage () {
     setJoinError('')
     try {
       const joined = await joinReservation(payload)
-      const roomLabel = roomById.get(joined.roomId) || 'la salle'
+      const roomLabel = roomById.get(joined.roomId) || 'the room'
       setStatusMessage(
-        `Vous avez rejoint la réservation de groupe pour « ${roomLabel} » le ${joined.date} à ${joined.timeSlot}. Code d'invitation : ${joined.groupCode}`
+        `You joined the group reservation for "${roomLabel}" on ${joined.date} at ${joined.timeSlot}. Invite code: ${joined.groupCode}`
       )
       handleCloseJoin()
     } catch (err) {
@@ -228,7 +228,7 @@ function ReservationsPage () {
       }
       setDeletingReservation(null)
       setStatusMessage(
-        `La réservation de « ${target.roomName} » le ${target.date} à ${target.timeSlot} a été annulée.`
+        `Reservation for "${target.roomName}" on ${target.date} at ${target.timeSlot} has been cancelled.`
       )
     } catch (err) {
       setDeletingReservation(null)
@@ -240,11 +240,11 @@ function ReservationsPage () {
   return (
     <div className="page-stack">
       <PageHeader
-        title={isStudentMode ? 'Mes réservations' : 'Réservations'}
+        title={isStudentMode ? 'My reservations' : 'Reservations'}
         subtitle={
           isStudentMode
-            ? 'Consultez, créez et modifiez vos réservations par salle, date et créneau horaire.'
-            : 'Consultez, créez et modifiez les réservations par salle, date et créneau horaire.'
+            ? 'Browse, create, and edit your reservations by room, date, and time slot.'
+            : 'Browse, create, and edit reservations by room, date, and time slot.'
         }
         actions={(
           <div className="page-header-actions-group">
@@ -253,14 +253,14 @@ function ReservationsPage () {
               className="btn btn-secondary"
               onClick={handleOpenJoin}
             >
-              Rejoindre avec un code
+              Join with a code
             </button>
             <button
               type="button"
               className="btn btn-primary"
               onClick={handleOpenCreate}
             >
-              + Ajouter une réservation
+              + Add reservation
             </button>
           </div>
         )}
@@ -314,13 +314,13 @@ function ReservationsPage () {
         <div className="filter-grid filter-grid--4">
           <div className="form-field">
             <label htmlFor="reservation-search" className="form-label">
-              Rechercher
+              Search
             </label>
             <input
               id="reservation-search"
               type="search"
               className="form-control"
-              placeholder={isStudentMode ? 'Salle, date, code...' : 'Salle, étudiant, code...'}
+              placeholder={isStudentMode ? 'Room, date, code...' : 'Room, student, code...'}
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
             />
@@ -328,7 +328,7 @@ function ReservationsPage () {
 
           <div className="form-field">
             <label htmlFor="reservation-room" className="form-label">
-              Salle
+              Room
             </label>
             <select
               id="reservation-room"
@@ -336,7 +336,7 @@ function ReservationsPage () {
               value={roomFilter}
               onChange={(event) => setRoomFilter(event.target.value)}
             >
-              <option value="">Toutes les salles</option>
+              <option value="">All rooms</option>
               {sortedRooms.map((room) => (
                 <option key={room._id} value={room._id}>
                   {room.name}
@@ -360,7 +360,7 @@ function ReservationsPage () {
 
           <div className="form-field">
             <label htmlFor="reservation-slot" className="form-label">
-              Créneau
+              Time slot
             </label>
             <select
               id="reservation-slot"
@@ -368,7 +368,7 @@ function ReservationsPage () {
               value={slotFilter}
               onChange={(event) => setSlotFilter(event.target.value)}
             >
-              <option value="">Tous les créneaux</option>
+              <option value="">All time slots</option>
               {TIME_SLOTS.map((slot) => (
                 <option key={slot} value={slot}>
                   {slot}
@@ -385,7 +385,7 @@ function ReservationsPage () {
               className="btn btn-secondary"
               onClick={handleReset}
             >
-              Réinitialiser les filtres
+              Reset filters
             </button>
           </div>
         ) : null}
@@ -402,22 +402,22 @@ function ReservationsPage () {
       <section aria-labelledby="reservations-results-heading" className="surface-panel">
         <div className="panel-header">
           <h2 id="reservations-results-heading" className="panel-title">
-            Résultats ({filteredReservations.length})
+            Results ({filteredReservations.length})
           </h2>
         </div>
 
         <div className="panel-body">
           {loading ? (
-            <p className="loading-text">Chargement des réservations...</p>
+            <p className="loading-text">Loading reservations...</p>
           ) : filteredReservations.length === 0 ? (
             <EmptyState
-              title="Aucune réservation trouvée"
+              title="No reservations found"
               description={
                 hasFilters
-                  ? 'Aucune réservation ne correspond aux filtres sélectionnés.'
+                  ? 'No reservations match the selected filters.'
                   : isStudentMode
-                    ? 'Vous n\'avez aucune réservation enregistrée pour le moment.'
-                    : 'Aucune réservation n\'est actuellement enregistrée.'
+                    ? 'You do not have any reservations yet.'
+                    : 'No reservations are currently registered.'
               }
             />
           ) : (
@@ -433,13 +433,13 @@ function ReservationsPage () {
 
       <ConfirmDialog
         isOpen={Boolean(deletingReservation)}
-        title="Supprimer cette réservation ?"
+        title="Delete this reservation?"
         message={
           deletingReservation
-            ? `Voulez-vous vraiment annuler la réservation de « ${deletingReservation.roomName} » pour ${deletingReservation.studentName} le ${deletingReservation.date} à ${deletingReservation.timeSlot} ?`
+            ? `Are you sure you want to cancel the reservation for "${deletingReservation.roomName}" by ${deletingReservation.studentName} on ${deletingReservation.date} at ${deletingReservation.timeSlot}?`
             : ''
         }
-        confirmLabel="Supprimer"
+        confirmLabel="Delete"
         loading={mutating}
         onConfirm={handleConfirmDelete}
         onCancel={() => setDeletingReservation(null)}

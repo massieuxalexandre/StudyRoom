@@ -2,7 +2,7 @@ export const TIME_SLOTS = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00']
 
 export function sortRoomsByName (rooms) {
   if (!Array.isArray(rooms)) return []
-  return [...rooms].sort((a, b) => a.name.localeCompare(b.name, 'fr', { numeric: true }))
+  return [...rooms].sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }))
 }
 
 export function getTodayDateString () {
@@ -54,7 +54,7 @@ export async function apiRequest (path, options = {}) {
   }
 
   if (!response.ok) {
-    const message = payload?.message || `Erreur HTTP ${response.status}`
+    const message = payload?.message || `HTTP error ${response.status}`
     throw new ApiError(message, response.status)
   }
 
