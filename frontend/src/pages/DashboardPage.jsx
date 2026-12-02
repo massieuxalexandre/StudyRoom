@@ -129,16 +129,14 @@ function DashboardPage () {
                         {studentById.get(reservation.studentId) || reservation.studentId}
                       </td>
                       <td>{reservation.date}</td>
-                      <td>
-                        <span className="badge badge--accent">{reservation.timeSlot}</span>
-                      </td>
+                      <td>{reservation.timeSlot}</td>
                       <td>
                         {reservation.isGroup && reservation.groupCode ? (
                           <GroupCodeBadge groupCode={reservation.groupCode} />
                         ) : reservation.isGroup ? (
-                          <span className="badge badge--accent">Groupe</span>
+                          'Groupe'
                         ) : (
-                          <span className="badge badge--neutral">Solo</span>
+                          'Solo'
                         )}
                       </td>
                     </tr>

@@ -134,7 +134,7 @@ function AvailabilityPage () {
             </h2>
           </div>
           {slots.length > 0 ? (
-            <span className="badge badge--accent">
+            <span className="panel-count-text">
               {availableCount} disponible{availableCount > 1 ? 's' : ''} / {slots.length}
             </span>
           ) : null}
@@ -168,13 +168,13 @@ function AvailabilityPage () {
                     <div className="slot-card-top">
                       <span className="slot-time">{slot.timeSlot}</span>
                       {slot.available ? (
-                        <span className="badge badge--success">Disponible</span>
+                        <span className="slot-status slot-status--available">Disponible</span>
                       ) : isGroupSlot ? (
-                        <span className="badge badge--accent">
+                        <span className="slot-status slot-status--group">
                           Groupe ({slot.participantCount ?? 0}/{activeRoom?.capacity ?? '?'} pl.)
                         </span>
                       ) : (
-                        <span className="badge badge--neutral">Réservé</span>
+                        <span className="slot-status slot-status--reserved">Réservé</span>
                       )}
                     </div>
                     {slot.available ? (

@@ -6,7 +6,6 @@ import EmptyState from '../components/EmptyState.jsx'
 import PageHeader from '../components/PageHeader.jsx'
 import StudentForm from '../components/StudentForm.jsx'
 import StudentList from '../components/StudentList.jsx'
-import ViewToggle from '../components/ViewToggle.jsx'
 import { useRole } from '../context/RoleContext.jsx'
 import { useStudents } from '../hooks/useStudents.js'
 import { formatApiErrorMessage } from '../utils/formValidation.js'
@@ -28,7 +27,6 @@ function StudentsPage () {
   } = useStudents({ enabled: isAdminMode })
 
   const [searchTerm, setSearchTerm] = useState('')
-  const [viewMode, setViewMode] = useState('card')
 
   const [formOpen, setFormOpen] = useState(false)
   const [editingStudent, setEditingStudent] = useState(null)
@@ -232,7 +230,6 @@ function StudentsPage () {
           <h2 id="students-results-heading" className="panel-title">
             Résultats ({filteredStudents.length})
           </h2>
-          <ViewToggle viewMode={viewMode} onChange={setViewMode} />
         </div>
 
         <div className="panel-body">
@@ -250,7 +247,6 @@ function StudentsPage () {
           ) : (
             <StudentList
               students={filteredStudents}
-              viewMode={viewMode}
               onEdit={handleOpenEdit}
               onDelete={setDeletingStudent}
               disabled={mutating}

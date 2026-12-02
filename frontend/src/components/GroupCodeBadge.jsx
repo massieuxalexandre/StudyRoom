@@ -42,7 +42,7 @@ function GroupCodeBadge ({ groupCode, showCopy = true }) {
 
   return (
     <span className="group-code-badge-wrap">
-      <span className="badge badge--group">
+      <span className="group-code-text">
         Groupe · Code : <code className="group-code-value">{groupCode}</code>
       </span>
       {showCopy ? (
