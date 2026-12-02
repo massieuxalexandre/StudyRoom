@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types'
 import { Link, NavLink } from 'react-router-dom'
 
 const NAV_ITEMS = [
@@ -9,15 +8,7 @@ const NAV_ITEMS = [
   { to: '/availability', label: 'Disponibilités', end: false }
 ]
 
-function Header ({ apiOnline, apiLoading, apiMessage }) {
-  let statusClass = 'api-badge'
-  let statusLabel = 'Vérification...'
-
-  if (!apiLoading) {
-    statusClass = apiOnline ? 'api-badge api-badge--online' : 'api-badge api-badge--offline'
-    statusLabel = apiOnline ? 'API connectée' : 'API hors ligne'
-  }
-
+function Header () {
   return (
     <header className="site-header">
       <div className="site-header-inner">
@@ -45,26 +36,9 @@ function Header ({ apiOnline, apiLoading, apiMessage }) {
             </ul>
           </nav>
         </div>
-
-        <div className="header-right">
-          <span
-            className={statusClass}
-            data-testid="api-status"
-            title={apiMessage}
-          >
-            <span className="api-dot" aria-hidden="true" />
-            <span>{statusLabel}</span>
-          </span>
-        </div>
       </div>
     </header>
   )
-}
-
-Header.propTypes = {
-  apiOnline: PropTypes.bool.isRequired,
-  apiLoading: PropTypes.bool.isRequired,
-  apiMessage: PropTypes.string.isRequired
 }
 
 export default Header
