@@ -78,6 +78,7 @@ function RoomForm ({
               id={nameId}
               name="name"
               type="text"
+              autoComplete="off"
               className={errors.name ? 'form-control form-control--invalid' : 'form-control'}
               placeholder="Ex. Salle B204"
               maxLength={120}
@@ -107,6 +108,7 @@ function RoomForm ({
               id={capacityId}
               name="capacity"
               type="number"
+              autoComplete="off"
               inputMode="numeric"
               min={1}
               max={1000}
