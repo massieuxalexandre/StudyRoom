@@ -10,6 +10,7 @@ import {
 const router = Router()
 
 router.get('/', getRoot)
+router.get('/api', getRoot)
 router.get('/health', getHealth)
 router.get('/version', getVersion)
 router.get('/info', getInfo)
