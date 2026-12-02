@@ -3,6 +3,7 @@ export const timeSlots = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00']
 const OBJECT_ID_REGEX = /^[0-9a-fA-F]{24}$/
 const DATE_FORMAT_REGEX = /^\d{4}-\d{2}-\d{2}$/
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const DEVINCI_EMAIL_REGEX = /^[^\s@]+@edu\.devinci\.fr$/
 
 export function isValidObjectId (value) {
   return typeof value === 'string' && OBJECT_ID_REGEX.test(value)
@@ -55,6 +56,19 @@ export function validateStudentPayload (body) {
   }
 
   return { valid: true, data: { name, email } }
+}
+
+export function validateDeVinciStudentPayload (body) {
+  const result = validateStudentPayload(body)
+  if (!result.valid) {
+    return result
+  }
+
+  if (!DEVINCI_EMAIL_REGEX.test(result.data.email)) {
+    return { valid: false, message: 'Email must end with @edu.devinci.fr' }
+  }
+
+  return result
 }
 
 export function validateReservationPayload (body) {

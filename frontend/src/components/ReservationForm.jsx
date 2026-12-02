@@ -9,6 +9,7 @@ const FIELD_ORDER = ['roomId', 'studentId', 'date', 'timeSlot']
 function ReservationForm ({
   rooms,
   students,
+  lockedStudent = null,
   initialData = null,
   defaultValues = null,
   submitting = false,
@@ -28,7 +29,7 @@ function ReservationForm ({
 
   const initialValues = {
     roomId: initialData?.roomId ?? defaultValues?.roomId ?? '',
-    studentId: initialData?.studentId ?? defaultValues?.studentId ?? '',
+    studentId: lockedStudent?._id ?? initialData?.studentId ?? defaultValues?.studentId ?? '',
     date: initialData?.date ?? defaultValues?.date ?? getTodayDateString(),
     timeSlot: initialData?.timeSlot ?? defaultValues?.timeSlot ?? ''
   }
@@ -36,11 +37,11 @@ function ReservationForm ({
   const handleValidSubmit = useCallback((values) => {
     onSubmit({
       roomId: values.roomId,
-      studentId: values.studentId,
+      studentId: lockedStudent ? lockedStudent._id : values.studentId,
       date: values.date.trim(),
       timeSlot: values.timeSlot
     })
-  }, [onSubmit])
+  }, [lockedStudent, onSubmit])
 
   const {
     values,
@@ -112,34 +113,53 @@ function ReservationForm ({
             <label htmlFor={studentIdInputId} className="form-label">
               Étudiant <span className="required-mark" aria-hidden="true">*</span>
             </label>
-            <select
-              ref={registerRef('studentId')}
-              id={studentIdInputId}
-              name="studentId"
-              autoComplete="off"
-              className={errors.studentId ? 'form-control form-control--invalid' : 'form-control'}
-              required
-              value={values.studentId}
-              onChange={handleChange}
-              onBlur={handleBlur}
-              aria-invalid={errors.studentId ? 'true' : undefined}
-              aria-describedby={errors.studentId ? `${studentIdInputId}-error ${studentIdInputId}-help` : `${studentIdInputId}-help`}
-            >
-              <option value="">Sélectionner un étudiant...</option>
-              {students.map((student) => (
-                <option key={student._id} value={student._id}>
-                  {student.name} ({student.email})
-                </option>
-              ))}
-            </select>
-            <span id={`${studentIdInputId}-help`} className="form-hint">
-              Étudiant responsable de la réservation.
-            </span>
-            {errors.studentId ? (
-              <p id={`${studentIdInputId}-error`} className="form-error" role="alert">
-                {errors.studentId}
-              </p>
-            ) : null}
+            {lockedStudent ? (
+              <>
+                <input
+                  id={studentIdInputId}
+                  name="studentIdDisplay"
+                  type="text"
+                  className="form-control form-control--readonly"
+                  value={`${lockedStudent.name} (${lockedStudent.email})`}
+                  readOnly
+                  aria-describedby={`${studentIdInputId}-help`}
+                />
+                <span id={`${studentIdInputId}-help`} className="form-hint">
+                  Réservation enregistrée pour votre compte étudiant.
+                </span>
+              </>
+            ) : (
+              <>
+                <select
+                  ref={registerRef('studentId')}
+                  id={studentIdInputId}
+                  name="studentId"
+                  autoComplete="off"
+                  className={errors.studentId ? 'form-control form-control--invalid' : 'form-control'}
+                  required
+                  value={values.studentId}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  aria-invalid={errors.studentId ? 'true' : undefined}
+                  aria-describedby={errors.studentId ? `${studentIdInputId}-error ${studentIdInputId}-help` : `${studentIdInputId}-help`}
+                >
+                  <option value="">Sélectionner un étudiant...</option>
+                  {students.map((student) => (
+                    <option key={student._id} value={student._id}>
+                      {student.name} ({student.email})
+                    </option>
+                  ))}
+                </select>
+                <span id={`${studentIdInputId}-help`} className="form-hint">
+                  Étudiant responsable de la réservation.
+                </span>
+                {errors.studentId ? (
+                  <p id={`${studentIdInputId}-error`} className="form-error" role="alert">
+                    {errors.studentId}
+                  </p>
+                ) : null}
+              </>
+            )}
           </div>
 
           <div className="form-field">
@@ -246,6 +266,11 @@ ReservationForm.propTypes = {
       email: PropTypes.string.isRequired
     })
   ).isRequired,
+  lockedStudent: PropTypes.shape({
+    _id: PropTypes.string.isRequired,
+    name: PropTypes.string.isRequired,
+    email: PropTypes.string.isRequired
+  }),
   initialData: PropTypes.shape({
     _id: PropTypes.string.isRequired,
     roomId: PropTypes.string.isRequired,

@@ -1,6 +1,6 @@
 import { useCrudResource } from './useCrudResource.js'
 
-export function useStudents () {
+export function useStudents (options = {}) {
   const {
     items: students,
     loading,
@@ -11,7 +11,7 @@ export function useStudents () {
     updateItem: updateStudent,
     deleteItem: deleteStudent,
     clearError
-  } = useCrudResource('/api/students')
+  } = useCrudResource('/api/students', options)
 
   return {
     students,

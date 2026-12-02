@@ -6,41 +6,55 @@ function ResourceList ({
   caption,
   columns,
   renderCard,
-  onEdit,
-  onDelete,
+  onEdit = null,
+  onDelete = null,
   getItemLabel,
-  disabled = false
+  disabled = false,
+  readOnly = false,
+  renderExtraActions = null
 }) {
+  const showActionsColumn = !readOnly && Boolean(onEdit || onDelete)
+
   if (viewMode === 'card') {
     return (
       <ul className="card-grid">
         {items.map((item) => {
           const label = getItemLabel(item)
+          const extraActions = renderExtraActions ? renderExtraActions(item) : null
+          const showCardActions = Boolean(extraActions) || showActionsColumn
+
           return (
             <li key={item._id} className="entity-card">
               <div className="entity-card-body">
                 {renderCard(item)}
               </div>
-              <div className="entity-card-actions">
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => onEdit(item)}
-                  disabled={disabled}
-                  aria-label={`Modifier ${label}`}
-                >
-                  Modifier
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-danger-outline btn-sm"
-                  onClick={() => onDelete(item)}
-                  disabled={disabled}
-                  aria-label={`Supprimer ${label}`}
-                >
-                  Supprimer
-                </button>
-              </div>
+              {showCardActions ? (
+                <div className="entity-card-actions">
+                  {extraActions}
+                  {showActionsColumn && onEdit ? (
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => onEdit(item)}
+                      disabled={disabled}
+                      aria-label={`Modifier ${label}`}
+                    >
+                      Modifier
+                    </button>
+                  ) : null}
+                  {showActionsColumn && onDelete ? (
+                    <button
+                      type="button"
+                      className="btn btn-danger-outline btn-sm"
+                      onClick={() => onDelete(item)}
+                      disabled={disabled}
+                      aria-label={`Supprimer ${label}`}
+                    >
+                      Supprimer
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
             </li>
           )
         })}
@@ -59,9 +73,11 @@ function ResourceList ({
                 {column.header}
               </th>
             ))}
-            <th scope="col" className="table-actions-col">
-              Actions
-            </th>
+            {showActionsColumn ? (
+              <th scope="col" className="table-actions-col">
+                Actions
+              </th>
+            ) : null}
           </tr>
         </thead>
         <tbody>
@@ -74,28 +90,34 @@ function ResourceList ({
                     {column.render(item)}
                   </td>
                 ))}
-                <td className="table-actions-cell">
-                  <div className="table-actions">
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm"
-                      onClick={() => onEdit(item)}
-                      disabled={disabled}
-                      aria-label={`Modifier ${label}`}
-                    >
-                      Modifier
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-danger-outline btn-sm"
-                      onClick={() => onDelete(item)}
-                      disabled={disabled}
-                      aria-label={`Supprimer ${label}`}
-                    >
-                      Supprimer
-                    </button>
-                  </div>
-                </td>
+                {showActionsColumn ? (
+                  <td className="table-actions-cell">
+                    <div className="table-actions">
+                      {onEdit ? (
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => onEdit(item)}
+                          disabled={disabled}
+                          aria-label={`Modifier ${label}`}
+                        >
+                          Modifier
+                        </button>
+                      ) : null}
+                      {onDelete ? (
+                        <button
+                          type="button"
+                          className="btn btn-danger-outline btn-sm"
+                          onClick={() => onDelete(item)}
+                          disabled={disabled}
+                          aria-label={`Supprimer ${label}`}
+                        >
+                          Supprimer
+                        </button>
+                      ) : null}
+                    </div>
+                  </td>
+                ) : null}
               </tr>
             )
           })}
@@ -122,10 +144,12 @@ ResourceList.propTypes = {
     })
   ).isRequired,
   renderCard: PropTypes.func.isRequired,
-  onEdit: PropTypes.func.isRequired,
-  onDelete: PropTypes.func.isRequired,
+  onEdit: PropTypes.func,
+  onDelete: PropTypes.func,
   getItemLabel: PropTypes.func.isRequired,
-  disabled: PropTypes.bool
+  disabled: PropTypes.bool,
+  readOnly: PropTypes.bool,
+  renderExtraActions: PropTypes.func
 }
 
 export default ResourceList

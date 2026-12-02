@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import AlertBanner from '../components/AlertBanner.jsx'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import EmptyState from '../components/EmptyState.jsx'
@@ -6,10 +7,14 @@ import PageHeader from '../components/PageHeader.jsx'
 import StudentForm from '../components/StudentForm.jsx'
 import StudentList from '../components/StudentList.jsx'
 import ViewToggle from '../components/ViewToggle.jsx'
+import { useRole } from '../context/RoleContext.jsx'
 import { useStudents } from '../hooks/useStudents.js'
 import { formatApiErrorMessage } from '../utils/formValidation.js'
 
 function StudentsPage () {
+  const { mode, setMode } = useRole()
+  const isAdminMode = mode === 'admin'
+
   const {
     students,
     loading,
@@ -20,7 +25,7 @@ function StudentsPage () {
     updateStudent,
     deleteStudent,
     clearError
-  } = useStudents()
+  } = useStudents({ enabled: isAdminMode })
 
   const [searchTerm, setSearchTerm] = useState('')
   const [viewMode, setViewMode] = useState('card')
@@ -41,6 +46,43 @@ function StudentsPage () {
       student.email.toLowerCase().includes(query)
     ))
   }, [students, searchTerm])
+
+  if (!isAdminMode) {
+    return (
+      <div className="page-stack">
+        <PageHeader
+          title="Étudiants"
+          subtitle="Accès réservé à l'administration."
+        />
+
+        <section className="surface-panel" aria-labelledby="students-restricted-heading">
+          <div className="panel-header">
+            <h2 id="students-restricted-heading" className="panel-title">
+              Annuaire réservé au mode Admin
+            </h2>
+          </div>
+          <div className="panel-body">
+            <p className="not-found-text">
+              La consultation et la gestion de l'annuaire des étudiants sont réservées à l'administration.
+              Vous pouvez revenir à l'accueil ou basculer vers la vue Admin.
+            </p>
+            <div className="restricted-panel-actions">
+              <Link to="/" className="btn btn-primary">
+                Retour à l'accueil
+              </Link>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setMode('admin')}
+              >
+                Passer en mode Admin
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    )
+  }
 
   const hasFilters = Boolean(searchTerm.trim())
 

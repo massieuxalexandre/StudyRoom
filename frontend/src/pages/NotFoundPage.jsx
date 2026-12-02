@@ -12,10 +12,10 @@ function NotFoundPage () {
       <section className="surface-panel">
         <div className="panel-body">
           <p className="not-found-text">
-            Erreur 404 : vous pouvez revenir au tableau de bord pour reprendre la navigation.
+            Erreur 404 : vous pouvez revenir à l'accueil pour reprendre la navigation.
           </p>
           <Link to="/" className="btn btn-primary">
-            Retour au tableau de bord
+            Retour à l'accueil
           </Link>
         </div>
       </section>

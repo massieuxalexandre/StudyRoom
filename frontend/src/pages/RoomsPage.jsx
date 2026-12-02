@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import AlertBanner from '../components/AlertBanner.jsx'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import EmptyState from '../components/EmptyState.jsx'
@@ -6,10 +7,15 @@ import PageHeader from '../components/PageHeader.jsx'
 import RoomForm from '../components/RoomForm.jsx'
 import RoomList from '../components/RoomList.jsx'
 import ViewToggle from '../components/ViewToggle.jsx'
+import { useRole } from '../context/RoleContext.jsx'
 import { useRooms } from '../hooks/useRooms.js'
 import { formatApiErrorMessage } from '../utils/formValidation.js'
 
 function RoomsPage () {
+  const navigate = useNavigate()
+  const { mode } = useRole()
+  const isReadOnly = mode === 'student'
+
   const {
     rooms,
     loading,
@@ -75,6 +81,12 @@ function RoomsPage () {
     setFormError('')
   }
 
+  function handleViewAvailability (room) {
+    navigate('/availability', {
+      state: { roomId: room._id }
+    })
+  }
+
   async function handleFormSubmit (payload) {
     setFormError('')
     try {
@@ -115,19 +127,27 @@ function RoomsPage () {
     <div className="page-stack">
       <PageHeader
         title="Salles d'étude"
-        subtitle="Consultez, ajoutez et gérez les salles disponibles pour les séances de travail."
-        actions={(
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={handleOpenCreate}
-          >
-            + Ajouter une salle
-          </button>
-        )}
+        subtitle={
+          isReadOnly
+            ? 'Consultez les salles d\'étude et vérifiez leurs créneaux disponibles.'
+            : 'Consultez, ajoutez et gérez les salles disponibles pour les séances de travail.'
+        }
+        actions={
+          isReadOnly
+            ? null
+            : (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={handleOpenCreate}
+                >
+                  + Ajouter une salle
+                </button>
+              )
+        }
       />
 
-      {statusMessage ? (
+      {!isReadOnly && statusMessage ? (
         <AlertBanner
           variant="success"
           message={statusMessage}
@@ -135,14 +155,14 @@ function RoomsPage () {
         />
       ) : null}
 
-      {actionError ? (
+      {!isReadOnly && actionError ? (
         <AlertBanner
           message={actionError}
           onDismiss={() => setActionError('')}
         />
       ) : null}
 
-      {formOpen ? (
+      {!isReadOnly && formOpen ? (
         <RoomForm
           key={editingRoom ? editingRoom._id : 'create-room'}
           initialData={editingRoom}
@@ -232,26 +252,30 @@ function RoomsPage () {
             <RoomList
               rooms={filteredRooms}
               viewMode={viewMode}
-              onEdit={handleOpenEdit}
-              onDelete={setDeletingRoom}
+              readOnly={isReadOnly}
+              onEdit={isReadOnly ? null : handleOpenEdit}
+              onDelete={isReadOnly ? null : setDeletingRoom}
+              onViewAvailability={isReadOnly ? handleViewAvailability : null}
               disabled={mutating}
             />
           )}
         </div>
       </section>
 
-      <ConfirmDialog
-        isOpen={Boolean(deletingRoom)}
-        title="Supprimer cette salle ?"
-        message={
-          deletingRoom
-            ? `Voulez-vous vraiment supprimer la salle « ${deletingRoom.name} » (${deletingRoom.capacity} places) ? Cette action est irréversible.`
-            : ''
-        }
-        loading={mutating}
-        onConfirm={handleConfirmDelete}
-        onCancel={() => setDeletingRoom(null)}
-      />
+      {!isReadOnly ? (
+        <ConfirmDialog
+          isOpen={Boolean(deletingRoom)}
+          title="Supprimer cette salle ?"
+          message={
+            deletingRoom
+              ? `Voulez-vous vraiment supprimer la salle « ${deletingRoom.name} » (${deletingRoom.capacity} places) ? Cette action est irréversible.`
+              : ''
+          }
+          loading={mutating}
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setDeletingRoom(null)}
+        />
+      ) : null}
     </div>
   )
 }

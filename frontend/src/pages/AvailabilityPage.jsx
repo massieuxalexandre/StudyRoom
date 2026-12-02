@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import AlertBanner from '../components/AlertBanner.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import PageHeader from '../components/PageHeader.jsx'
@@ -8,12 +8,27 @@ import { useRooms } from '../hooks/useRooms.js'
 import { getTodayDateString } from '../utils/apiClient.js'
 
 function AvailabilityPage () {
+  const location = useLocation()
   const navigate = useNavigate()
+  const routeRoomId = location.state?.roomId || ''
+
   const { rooms, loading: roomsLoading, error: roomsError, reload: reloadRooms } = useRooms()
-  const [selectedRoomId, setSelectedRoomId] = useState('')
+  const [selectedRoomId, setSelectedRoomId] = useState(() => routeRoomId)
   const [selectedDate, setSelectedDate] = useState(getTodayDateString)
 
-  const activeRoomId = selectedRoomId || rooms[0]?._id || ''
+  useEffect(() => {
+    if (routeRoomId) {
+      navigate(location.pathname, { replace: true, state: null })
+    }
+  }, [routeRoomId, location.pathname, navigate])
+
+  const activeRoomId = useMemo(() => {
+    if (selectedRoomId && (roomsLoading || rooms.some((room) => room._id === selectedRoomId))) {
+      return selectedRoomId
+    }
+    return rooms[0]?._id || ''
+  }, [rooms, roomsLoading, selectedRoomId])
+
   const activeRoom = useMemo(
     () => rooms.find((room) => room._id === activeRoomId) || null,
     [rooms, activeRoomId]
